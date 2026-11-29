@@ -116,7 +116,7 @@ button{font:inherit;color:inherit}
 .c-avatar{width:32px;height:32px;border-radius:50%;display:grid;place-items:center;font-weight:600;font-size:13px;color:#fff}
 .c-name{font-weight:600;font-size:13px;line-height:1.1}
 .c-time{font-size:11px;color:var(--muted)}
-.c-text{font-style:italic;line-height:1.45;flex:1}
+.c-text{font-style:normal;line-height:1.45;flex:1}
 .c-foot{display:flex;justify-content:space-between;align-items:center;gap:8px}
 .chip{display:flex;align-items:center;gap:6px;font-size:11px;background:var(--chip);padding:4px 8px 4px 4px;border-radius:14px;min-width:0}
 .chip:hover{background:var(--surf2)}
@@ -356,7 +356,9 @@ a.c-name{display:block}a.c-name:hover{color:var(--accent)}
 .ucard:hover{background:var(--panel-hover)}
 .uc-l{display:flex;align-items:center;gap:10px;min-width:0}
 .uc-l b{display:block;font-weight:600}.uc-l small{color:var(--muted)}
-.ucard .follow{margin:0}
+.ucard{position:relative}
+.uc-l::after{content:"";position:absolute;inset:0}   /* stretched link: the whole row opens the profile */
+.ucard .follow{margin:0;position:relative;z-index:1}
 .pf-about{background:var(--panel);padding:22px 26px;display:grid;gap:16px}
 .pf-about p{line-height:1.6}
 .pf-about dl{display:grid;grid-template-columns:auto 1fr;gap:8px 20px}
@@ -412,6 +414,8 @@ a.c-name{display:block}a.c-name:hover{color:var(--accent)}
 .fd-box .hm:first-of-type{border-top:0}.fd-box .hm:hover,.fd-box .hm.on{color:var(--accent)}
 .fd-box .hm span{color:var(--muted)}
 .fd-box .ucard{padding:6px 0;background:none}
+html[data-theme="light"] .fd-box .ucard{border:0;box-shadow:none}
+.fd-box .ucard:hover{background:none}
 @media (max-width:900px){.fd-wrap{grid-template-columns:1fr}.fd-side{position:static;order:-1}}
 
 /* ---------- footer ---------- */
@@ -1466,3 +1470,10 @@ html[data-theme="light"] .pr-allstats:hover{box-shadow:none}
 /* settings: e-mail toggle */
 .st-check{width:20px;height:20px;accent-color:var(--accent);cursor:pointer}
 .comment.flash{outline:2px solid var(--accent);outline-offset:2px;transition:outline-color 1s}
+
+/* post cards: whole card opens the post page */
+.post{cursor:pointer}
+/* comments under posts: same edge + lift as the light theme, so cards stand out from the dark background too */
+html:not([data-theme="light"]) .cs .comment{background:var(--card);border:1px solid var(--line);box-shadow:0 1px 3px rgba(0,0,0,.45),0 2px 8px rgba(0,0,0,.25)}
+html:not([data-theme="light"]) .cs .c-name{color:#fff}
+.cs .c-text{font-style:normal}

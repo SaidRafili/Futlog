@@ -78,7 +78,7 @@ export function UserCard({ u }) {
   const { me } = useData();
   return (
     <div className="ucard">
-      <Link className="uc-l" href={profileHref(u.h)}>
+      <Link className="uc-l" href={profileHref(u.h)} aria-label={`${u.name} (@${u.h})`}>
         <Avatar name={u.name} src={u.avatar} />
         <span><b>{u.name}</b><small>@{u.h}</small></span>
       </Link>

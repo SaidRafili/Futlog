@@ -55,6 +55,7 @@ export default function PostCard({ p, m, isOpen, onToggle, onEdit, onDelete, onR
   const href = postPath(p.id, p.body);
   const router = useRouter();
   const go2 = e => { if (!e.defaultPrevented && !e.target.closest('a,button,input,textarea,form')) router.push(href); };
+  const goAll = e => { if (noReplies || editing || e.defaultPrevented || e.target.closest('a,button,input,textarea,form,.replies,[role=dialog]') || window.getSelection?.().toString()) return; router.push(href); };
   const go = e => { if (compact && !e.defaultPrevented && !e.target.closest('a,button,input,textarea,form')) router.push(href); };
   const pic = compact && p.images?.[0];
   if (pin) {
@@ -85,7 +86,7 @@ export default function PostCard({ p, m, isOpen, onToggle, onEdit, onDelete, onR
     );
   }
   return (
-    <article className={compact ? (pic ? 'post compact has-img' : 'post compact') : 'post'} style={{ '--hc': 'var(--accent-deep)' }} onClick={compact ? go : undefined}>
+    <article className={compact ? (pic ? 'post compact has-img' : 'post compact') : 'post'} style={noReplies ? { '--hc': 'var(--accent-deep)', cursor: 'default' } : { '--hc': 'var(--accent-deep)' }} onClick={compact ? go : goAll}>
       <Link href={profileHref(p.user.handle)} style={{ display: 'contents' }}><Avatar name={p.user.name} src={p.user.avatar} className="p-av" /></Link>
       <div className="p-main">
         <div className="p-top"><Link href={profileHref(p.user.handle)}>{p.user.name}</Link><small>@{p.user.handle}</small><Link className="p-time" href={href}><time dateTime={new Date(p.at).toISOString()}>{timeAgo(p.at)}{p.editedAt ? ' · edited' : ''}</time></Link></div>
