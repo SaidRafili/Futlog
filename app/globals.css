@@ -1199,9 +1199,9 @@ a.nav-write{margin-left:6px}                    /* "Write" now sits beside the n
 @media (max-width:760px){.lg-pills{scrollbar-width:none;margin:0 -12px;padding:2px 12px}.lg-pills::-webkit-scrollbar{display:none}}
 
 /* 8 small posters in one row on desktop, 6 on tablets, 2 per row (2 rows) on phones */
-.match-grid.match-grid-home{grid-template-columns:repeat(8,minmax(0,1fr));gap:10px}
+.match-grid.match-grid-home{grid-template-columns:repeat(8,minmax(0,1fr))}
 @media (max-width:1024px){.match-grid.match-grid-home{grid-template-columns:repeat(6,minmax(0,1fr))}}
-@media (max-width:760px){.match-grid.match-grid-home{grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}}
+@media (max-width:760px){.match-grid.match-grid-home{grid-template-columns:repeat(2,minmax(0,1fr))}}
 
 /* articles: big cover with the title under it on the left, three titles on the right */
 #home .featured{display:flex;flex-direction:column;gap:0;padding:0}
