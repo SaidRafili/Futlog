@@ -53,16 +53,51 @@ function LeaguePills({ matches }) {
     }
     return [...m.values()].sort((x, y) => y.n - x.n || x.name.localeCompare(y.name)).slice(0, 12);
   }, [matches]);
+  const ref = useRef(null);
+  const [edge, setEdge] = useState({ left: false, right: false });   // is there more content hidden on that side?
+
+  const update = () => {
+    const el = ref.current; if (!el) return;
+    const left = el.scrollLeft > 1, right = el.scrollLeft + el.clientWidth < el.scrollWidth - 1;
+    setEdge(e => e.left === left && e.right === right ? e : { left, right });
+  };
+
+  useEffect(() => {
+    const el = ref.current; if (!el) return;
+    update();
+    // mouse wheel up/down scrolls the row sideways (only while it can still move that way, so the page scroll isn't trapped)
+    const onWheel = e => {
+      if (Math.abs(e.deltaX) > Math.abs(e.deltaY)) return;         // trackpad sideways swipe already works natively
+      const max = el.scrollWidth - el.clientWidth;
+      if ((e.deltaY > 0 && el.scrollLeft < max - 1) || (e.deltaY < 0 && el.scrollLeft > 0)) {
+        e.preventDefault();
+        el.scrollLeft += e.deltaY;
+      }
+    };
+    el.addEventListener('wheel', onWheel, { passive: false });
+    el.addEventListener('scroll', update, { passive: true });
+    const ro = typeof ResizeObserver !== 'undefined' ? new ResizeObserver(update) : null;
+    ro?.observe(el);
+    window.addEventListener('resize', update);
+    return () => { el.removeEventListener('wheel', onWheel); el.removeEventListener('scroll', update); ro?.disconnect(); window.removeEventListener('resize', update); };
+  }, [leagues.length]);
+
+  const go = dir => { const el = ref.current; if (el) el.scrollBy({ left: dir * Math.max(160, el.clientWidth * 0.7), behavior: 'smooth' }); };
+
   if (!leagues.length) return null;
   return (
-    <nav className="lg-pills" aria-label="Leagues">
-      {leagues.map(l => (
-        <Link key={l.id} className="lg-pill" href={`/matches?league=${l.id}`}>
-          <span className="lg-badge">{l.logo ? <img src={l.logo} alt="" width="20" height="20" loading="lazy" decoding="async" /> : l.name.slice(0, 1)}</span>
-          {l.name}
-        </Link>
-      ))}
-    </nav>
+    <div className="lg-wrap">
+      {edge.left && <button type="button" className="lg-arrow lg-prev" aria-label="Scroll leagues left" onClick={() => go(-1)}>‹</button>}
+      <nav className="lg-pills" aria-label="Leagues" ref={ref}>
+        {leagues.map(l => (
+          <Link key={l.id} className="lg-pill" href={`/matches?league=${l.id}`}>
+            <span className="lg-badge">{l.logo ? <img src={l.logo} alt="" width="20" height="20" loading="lazy" decoding="async" /> : l.name.slice(0, 1)}</span>
+            {l.name}
+          </Link>
+        ))}
+      </nav>
+      {edge.right && <button type="button" className="lg-arrow lg-next" aria-label="Scroll leagues right" onClick={() => go(1)}>›</button>}
+    </div>
   );
 }
 
