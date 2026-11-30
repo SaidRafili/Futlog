@@ -1515,7 +1515,7 @@ html[data-theme="light"]{--nav-bg:#4a35c4;--nav-bg-2:#3d2aa8;--nav-ink:#3a279f}
 .topbar .avatar-btn.ph{background:rgba(255,255,255,.25)}
 
 /* --- league carousel --- */
-.lg-wrap{background:var(--nav-bg);border-radius:var(--r-card);padding:8px 0;box-shadow:0 1px 3px rgba(20,10,80,.25)}
+.lg-wrap{background:var(--nav-bg);padding:8px 0;box-shadow:0 1px 3px rgba(20,10,80,.25)}
 .lg-pills{padding:0 8px;gap:8px;margin-top:0}
 html .lg-wrap .lg-pill{background:var(--nav-soft);border:1px solid var(--nav-line);color:#fff;border-radius:var(--r-ctl);padding:5px 14px 5px 5px;font-size:12px;gap:8px;transform:none}
 html .lg-wrap .lg-pill:hover,html .lg-wrap .lg-pill:focus-visible{background:#fff;border-color:#fff;color:var(--nav-ink);transform:none}
