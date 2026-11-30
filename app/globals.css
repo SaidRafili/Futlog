@@ -1540,9 +1540,9 @@ html .lg-wrap .lg-pill:hover,html .lg-wrap .lg-pill:focus-visible{background:#ff
 }
 
 /* --- v3.1: more air under the navbar on every page; on the home page the purple carousel fills that gap and joins the navbar --- */
-:root{--nav-gap:22px}
+:root{--nav-gap:8px}
 .page{margin-top:var(--nav-gap)}
-#home .lg-wrap{margin-top:calc(-1 * var(--nav-gap));padding-top:calc(var(--nav-gap) + 8px);border-radius:0 0 var(--r-card) var(--r-card)}
+#home .lg-wrap{margin-top:calc(-1 * var(--nav-gap));padding-top:calc(var(--nav-gap) + 8px)}
 @media (max-width:760px){:root{--nav-gap:14px}#home .lg-wrap{border-radius:0}}
 /* match posters: square corners */
 .match,.match-grid .match,.match img{border-radius:0}
