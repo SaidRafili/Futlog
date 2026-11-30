@@ -1482,3 +1482,60 @@ html[data-theme="light"] .pr-allstats:hover{box-shadow:none}
 html:not([data-theme="light"]) .cs .comment{background:var(--card);border:1px solid var(--line);box-shadow:0 1px 3px rgba(0,0,0,.45),0 2px 8px rgba(0,0,0,.25)}
 html:not([data-theme="light"]) .cs .c-name{color:#fff}
 .cs .c-text{font-style:normal}
+
+
+/* =====================================================================
+   Redesign v3: purple navigation bar + league carousel, SofaScore-like corners
+   Both bars use --nav-bg with white content, so they contrast in the light AND dark theme.
+   ===================================================================== */
+:root{--nav-bg:#3f35b0;--nav-bg-2:#352c99;--nav-fg:#fff;--nav-soft:rgba(255,255,255,.14);--nav-soft-2:rgba(255,255,255,.26);--nav-line:rgba(255,255,255,.22);--nav-ink:#2b2086;--r-card:8px;--r-ctl:6px}
+html[data-theme="light"]{--nav-bg:#4a35c4;--nav-bg-2:#3d2aa8;--nav-ink:#3a279f}
+
+/* --- navigation bar --- */
+.topbar{background:var(--nav-bg);color:var(--nav-fg);gap:20px;padding-top:10px;padding-bottom:10px;border-bottom:1px solid rgba(0,0,0,.18);box-shadow:0 2px 10px rgba(20,10,80,.25)}
+.topbar .logo{color:#fff}
+.topbar .search input{height:34px;border-radius:var(--r-ctl);border:1px solid var(--nav-line);background:rgba(255,255,255,.14);color:#fff;padding:0 14px}
+.topbar .search input::placeholder{color:rgba(255,255,255,.72)}
+.topbar .search input:focus{background:#fff;color:#120f29;border-color:#fff}
+.topbar .search input:focus::placeholder{color:#6b6690}
+.topbar .search button{width:38px;height:34px;border-radius:var(--r-ctl);background:rgba(255,255,255,.14);border:1px solid var(--nav-line);color:#fff}
+.topbar .search button:hover{background:#fff;color:var(--nav-ink)}
+.topbar .sb-pop,.topbar .acct-menu{color:var(--text)}
+
+.nav{gap:6px}
+.nav a{font-style:normal;text-decoration:none;font-weight:600;font-size:14px;color:rgba(255,255,255,.85);padding:8px 14px;border-radius:var(--r-ctl);position:relative;transition:background .15s ease,color .15s ease}
+.nav a:hover{color:#fff;background:var(--nav-soft)}
+.nav a.on{color:#fff;background:var(--nav-soft)}
+.nav a.on::after{content:"";position:absolute;left:14px;right:14px;bottom:2px;height:2px;border-radius:2px;background:#fff}
+
+.topbar a.nav-write,.topbar .signin-btn{background:#fff;color:var(--nav-ink);border:0;border-radius:var(--r-ctl);padding:8px 16px;font-weight:700;font-size:13px;margin-left:4px}
+.topbar a.nav-write:hover,.topbar .signin-btn:hover{background:#ece8ff;color:var(--nav-ink);transform:none;box-shadow:none}
+.topbar a.nav-write svg,.topbar .signin-btn svg{stroke:currentColor;fill:none}
+.topbar .avatar-btn{background:#fff;border:2px solid rgba(255,255,255,.55);border-radius:50%}
+.topbar .avatar-btn.ph{background:rgba(255,255,255,.25)}
+
+/* --- league carousel --- */
+.lg-wrap{background:var(--nav-bg);border-radius:var(--r-card);padding:8px 0;box-shadow:0 1px 3px rgba(20,10,80,.25)}
+.lg-pills{padding:0 8px;gap:8px;margin-top:0}
+html .lg-wrap .lg-pill{background:var(--nav-soft);border:1px solid var(--nav-line);color:#fff;border-radius:var(--r-ctl);padding:5px 14px 5px 5px;font-size:12px;gap:8px;transform:none}
+html .lg-wrap .lg-pill:hover,html .lg-wrap .lg-pill:focus-visible{background:#fff;border-color:#fff;color:var(--nav-ink);transform:none}
+.lg-badge{border-radius:var(--r-ctl);background:#fff;width:24px;height:24px}
+.lg-arrow{border-radius:var(--r-ctl);width:30px;height:30px;color:#fff;background:rgba(255,255,255,.22);border:1px solid var(--nav-line);box-shadow:0 2px 8px rgba(0,0,0,.25);backdrop-filter:blur(3px)}
+.lg-arrow:hover,.lg-arrow:focus-visible{background:rgba(255,255,255,.4)}
+.lg-prev{left:8px}.lg-next{right:8px}
+
+/* --- SofaScore-like corners: small, crisp radii on posts, cards and controls --- */
+.post,.pin,.pcard,.card,.fd-box,.fd-comp,.pr-row,.pr-box,.st-card,.review,.ucard,.sr-art,.sr-person,.featured,.stats,.updates,.pf-head,.pf-side,.pf-about,.ar-side,.composer-box,.acct-menu,.sb-pop,.article-list a,.mp-comments .comment,.comment,.rv-form{border-radius:var(--r-card)}
+.match{border-radius:var(--r-card)}
+.p-crop,.pin-img,.pm,.cmp-pics{border-radius:var(--r-ctl)}
+.pin-img{border-radius:0}
+.btn,.btn.sm,.follow,.chip,.pf-chips a,.fd-filter button,.cs-sort button,.sr-tabs button,.fd-tabs .fd-shuffle,.pr-more-btn,.pr-pick,.pr-head select,.pr-note-foot button,.cmp-post,.rv-row button,.nf-links .btn,.pc-edit,.w-chip,.cmp-chip,.badge,.composer input,.composer button,.pf-seg,.pf-seg a,.pr-tabs,.pr-tabs a,.au-go,.fd-box.fd-hot .hm{border-radius:var(--r-ctl)}
+.pin-img span,.p-crop span,.ps-you,.tab-count,.sr-tabs button span,.goals i{border-radius:4px}
+
+@media (max-width:760px){
+  .topbar{gap:0 10px}
+  .nav{gap:2px}.nav a{padding:8px 10px;font-size:13px}.nav a.on::after{left:10px;right:10px}
+  .topbar .search input{height:36px}.topbar .search button{height:36px;width:42px}
+  .topbar a.nav-write{padding:7px 12px}
+  .lg-wrap{border-radius:0}
+}
