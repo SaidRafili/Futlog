@@ -2,6 +2,7 @@ import './globals.css';
 import DataProvider from '@/components/DataProvider';
 import Header from '@/components/Header';
 import Footer from '@/components/Footer';
+import BottomNav from '@/components/BottomNav';
 import AuthModal from '@/components/AuthModal';
 import { Analytics } from '@vercel/analytics/next';
 import { siteUrl } from '@/lib/siteurl';
@@ -17,7 +18,7 @@ export const metadata = {
   // Icons come from the file conventions in /app: icon.png, apple-icon.png and favicon.ico (Next adds the <link> tags itself),
   // plus app/manifest.js for "add to home screen".
 };
-export const viewport = { width: 'device-width', initialScale: 1, themeColor: '#ece9f8' };
+export const viewport = { width: 'device-width', initialScale: 1, viewportFit: 'cover', themeColor: '#ece9f8' };
 
 
 export default function RootLayout({ children }) {
@@ -42,6 +43,7 @@ export default function RootLayout({ children }) {
         <Header />
         {children}
         <Footer />
+        <BottomNav />
         <AuthModal />
       </DataProvider>
       <Analytics />

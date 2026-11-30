@@ -1,5 +1,6 @@
 'use client';
 import Link from 'next/link';
+import { useRouter } from 'next/navigation';
 import { useEffect, useRef, useState } from 'react';
 import { useData } from '../DataProvider';
 import { Avatar } from '../ui';
@@ -26,7 +27,8 @@ export default function SettingsView() {
 }
 
 function Settings({ handle }) {
-  const { TL, refreshMe } = useData();
+  const { TL, refreshMe, signOut } = useData();
+  const router = useRouter();
   const [saved, setSaved] = useState(null);          // what is in the database (null = no row yet)
   const [phase, setPhase] = useState('loading');     // loading | ready | error
   const [loadError, setLoadError] = useState('');
@@ -173,6 +175,8 @@ function Settings({ handle }) {
           <button type="submit" className="btn primary" disabled={!dirty || !!busy}>{busy === 'save' ? 'Saving…' : 'Save changes'}</button>
         </div>
       </form>
+      {/* phones have no account menu any more (the bottom bar's profile tab goes straight to the profile), so sign-out lives here */}
+      <div className="st-signout"><button type="button" className="btn" onClick={async () => { await signOut(); router.push('/'); router.refresh(); }}>Sign out</button></div>
     </main>
   );
 }

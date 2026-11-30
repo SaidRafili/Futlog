@@ -1553,3 +1553,38 @@ html .lg-wrap .lg-pill:hover,html .lg-wrap .lg-pill:focus-visible{background:#ff
 .topbar.scrolled{box-shadow:0 3px 12px rgba(10,5,60,.35)}
 #home .lg-wrap{padding-top:var(--nav-gap)}
 #home .lg-arrow{top:calc(50% + (var(--nav-gap) - 8px) / 2)}
+
+/* ===== v4: phone layout =====
+   1) bottom tab bar (components/BottomNav.js) replaces the crowded top navbar, which keeps just the logo + search
+   2) league carousel gap fix: it used margin:0 -12px but .page pads 16px, and width:100% meant it only shifted left,
+      leaving a gap on the right. Now it is width:auto with -16px margins so it bleeds edge to edge on both sides. */
+.bnav{display:none}
+@media (max-width:760px){
+  .topbar{flex-wrap:nowrap;gap:10px;padding:8px 12px}
+  .topbar::before{display:none}
+  .topbar .nav,.topbar a.nav-write,.topbar>.acct,.topbar>.avatar-btn,.topbar>.signin-btn{display:none}
+  .topbar .logo{order:1;flex:none;max-width:none;overflow:visible;font-size:20px}
+  .topbar .search{order:2;flex:1 1 0;margin-top:0}
+  html{scroll-padding-top:60px}
+
+  .lg-wrap{width:auto;margin:0 -16px}
+  .lg-pills{padding:0 16px}
+
+  body{padding-bottom:calc(60px + env(safe-area-inset-bottom,0px))}
+  .toast{bottom:calc(76px + env(safe-area-inset-bottom,0px))}
+  .bnav{display:grid;grid-template-columns:repeat(5,1fr);align-items:center;position:fixed;left:0;right:0;bottom:0;z-index:15;
+    background:var(--nav-bg);border-top:1px solid var(--nav-line);padding:6px 0 calc(6px + env(safe-area-inset-bottom,0px))}
+  .bnav a,.bnav button{display:grid;place-items:center;height:44px;padding:0;background:none;border:0;border-radius:0;color:rgba(255,255,255,.68);cursor:pointer;-webkit-tap-highlight-color:transparent}
+  .bnav a.on{color:#fff}
+  .bnav svg{width:26px;height:26px}
+  .bnav a.on:not(.plus):not(.me) svg{stroke-width:2.6}
+  .bnav .plus span{display:grid;place-items:center;width:46px;height:32px;border-radius:10px;background:#fff;color:var(--nav-ink)}
+  .bnav .plus svg{width:22px;height:22px}
+  .bnav .plus.on span{background:#ece8ff}
+  .bnav .me img,.bnav .me-ph{width:28px;height:28px;border-radius:50%;object-fit:cover;border:2px solid transparent;box-sizing:border-box}
+  .bnav .me-ph{display:grid;place-items:center;background:rgba(255,255,255,.25);color:#fff;overflow:hidden}
+  .bnav .me-ph svg{width:16px;height:16px}
+  .bnav .me.on img,.bnav .me.on .me-ph{border-color:#fff}
+}
+.st-signout{display:none}
+@media (max-width:760px){.st-signout{display:block;margin:20px 0 8px}.st-signout .btn{width:100%;height:42px}}
