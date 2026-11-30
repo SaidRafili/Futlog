@@ -1547,3 +1547,9 @@ html .lg-wrap .lg-pill:hover,html .lg-wrap .lg-pill:focus-visible{background:#ff
 /* match posters: square corners */
 .match,.match-grid .match,.match img{border-radius:0}
 #home .lg-arrow{top:calc(50% + var(--nav-gap) / 2)}
+
+/* v3.2: navbar has no shadow at the top of the page, gets one once scrolled; carousel gap = same as navbar -> content gap */
+.topbar{box-shadow:none;transition:transform .22s ease,box-shadow .2s ease}
+.topbar.scrolled{box-shadow:0 3px 12px rgba(10,5,60,.35)}
+#home .lg-wrap{padding-top:var(--nav-gap)}
+#home .lg-arrow{top:calc(50% + (var(--nav-gap) - 8px) / 2)}
