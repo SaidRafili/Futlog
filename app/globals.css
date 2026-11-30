@@ -1192,7 +1192,7 @@ a.nav-write{margin-left:6px}                    /* "Write" now sits beside the n
 #home .content{gap:30px}   /* full width, same as the header */
 .lg-pills{display:flex;flex-wrap:nowrap;gap:8px;margin-top:2px;overflow-x:auto;padding:2px 0 4px;scrollbar-width:none}   /* always ONE row; scrollbar hidden, wheel + arrow buttons scroll it sideways */
 .lg-pills::-webkit-scrollbar{display:none}
-.lg-wrap{position:relative;min-width:0;max-width:100%;width:100%;overflow:hidden}
+.lg-wrap{position:relative;min-width:0;width:100%;overflow:hidden}
 .lg-arrow{position:absolute;top:50%;transform:translateY(-50%);z-index:2;width:32px;height:32px;border-radius:50%;border:0;padding:0 0 3px;display:grid;place-items:center;font-size:22px;line-height:1;cursor:pointer;color:var(--text);background:rgba(255,255,255,.4);backdrop-filter:blur(2px);box-shadow:0 1px 4px rgba(0,0,0,.15);transition:background .15s ease}
 .lg-arrow:hover,.lg-arrow:focus-visible{background:rgba(255,255,255,.7)}
 .lg-prev{left:4px}.lg-next{right:4px}
