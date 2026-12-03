@@ -22,7 +22,7 @@ export function MiniBadge({ t }) {
 
 const HEART = 'M12 21s-8-5.3-8-11a4.5 4.5 0 0 1 8-2.8A4.5 4.5 0 0 1 20 10c0 5.7-8 11-8 11z';
 
-// Like button saved in the `likes` table. type = 'article' | 'comment' | 'post' | 'review'. Flips at once, undone if the save fails.
+// Like button saved in the `likes` table. type = 'comment' | 'post' | 'review'. Flips at once, undone if the save fails.
 export function LikeButton({ type, id, count = 0, liked = false, className = 'like', children, onChange }) {
   const { me, openAuth } = useData();
   const [st, setSt] = useState({ on: liked, n: count });

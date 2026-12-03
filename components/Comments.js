@@ -7,7 +7,7 @@ import { sendJSON } from '@/lib/profile';
 import { newSeed, pickRandom } from '@/lib/shuffle';
 import { profileHref, timeAgo } from '@/lib/util';
 
-// Comments for ANY thing: type = 'match' | 'article' | 'review' | 'post', id = that thing's id.
+// Comments for ANY thing: type = 'review' | 'post', id = that thing's id.
 // Saved in the `comments` table. Write, reply, edit and delete your own, like anyone's.
 export default function CommentSection({ type, id, placeholder = 'Add a comment', onCount, max = 1000 }) {
   const { me, meReady } = useData();

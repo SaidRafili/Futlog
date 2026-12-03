@@ -10,6 +10,7 @@ import { richParts } from '@/lib/richtext';
 import { highlightParts } from '@/lib/fold';
 import { profileHref, timeAgo } from '@/lib/util';
 import { postPath } from '@/lib/slug';
+import { MAX_POST } from '@/lib/consts';
 
 const ico = d => <svg width="15" height="15" viewBox="0 0 24 24"><path d={d} /></svg>;
 export const ICO = {
@@ -47,7 +48,7 @@ export default function PostCard({ p, m, isOpen, onToggle, onEdit, onDelete, onR
     e.preventDefault();
     const t = v.trim();
     if (!t && !p.images.length) { setErr('A post cannot be empty'); return; }
-    if (t.length > 280) { setErr('Posts are limited to 280 characters'); return; }
+    if (t.length > MAX_POST) { setErr(`Posts are limited to ${MAX_POST} characters`); return; }
     if (t === p.body) { setEditing(false); return; }
     try { await onEdit(p, t); setEditing(false); setErr(''); } catch (x) { setErr(x.message); }
   };

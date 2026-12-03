@@ -3,7 +3,7 @@ import Link from 'next/link';
 import { usePathname } from 'next/navigation';
 import { useData } from './DataProvider';
 
-// Phone-only tab bar (Instagram style): Matches, Feed, Write (+), Predictions, Profile (your picture).
+// Phone-only tab bar (Instagram style): Matches, Feed, Write a post (+), Predictions, Profile (your picture).
 // It is hidden by CSS above 760px, where the top navbar does this job.
 const ico = { fill: 'none', stroke: 'currentColor', strokeWidth: 2, strokeLinecap: 'round', strokeLinejoin: 'round', 'aria-hidden': true, viewBox: '0 0 24 24' };
 
@@ -35,7 +35,7 @@ export default function BottomNav() {
     <nav className="bnav" aria-label="Main">
       {tab('/matches', 'Matches', Matches)}
       {tab('/feed', 'Feed', Feed)}
-      <Link href="/write" className={`plus${on('/write') ? ' on' : ''}`} aria-label="Write"><span><Plus /></span></Link>
+      <Link href="/feed" className="plus" aria-label="Write a post"><span><Plus /></span></Link>
       {tab('/predictions', 'Predictions', Predict)}
       {me
         ? <Link href={`/profile/${me.handle}`} className={`me${mine ? ' on' : ''}`} aria-label="Your profile" aria-current={mine ? 'page' : undefined}>

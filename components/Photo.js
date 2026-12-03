@@ -9,7 +9,7 @@ import { photoSet } from '@/lib/photo';
 //   * alt: describe the picture; alt="" only when it is purely decoration next to text that already says it.
 //   * priority: for the one big picture at the top of a page (it is likely the Largest Contentful Paint element): loaded at once, high priority.
 //   * sizes: how wide it is shown ("(max-width: 700px) 100vw, 400px"); only used when the file has several sizes (Wikimedia stadium photos).
-// Why not next/image: article covers can be any https address, and next/image only optimises hosts listed in next.config.js, so a plain <img>
+// Why not next/image: match photos can be any https address, and next/image only optimises hosts listed in next.config.js, so a plain <img>
 // is the safe choice; the venue photos get proper responsive sizes from lib/photo.js instead (and, once `npm run venues:optimize` has run, from our own /venues files).
 export default function Photo({ src, alt = '', width, height, sizes, priority = false, className = 'ph-img', style }) {
   const [err, setErr] = useState({ src: '', n: 0 });        // n: 0 = fine, 1 = resized copy failed (use the original), 2 = give up

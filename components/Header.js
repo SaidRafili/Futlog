@@ -58,9 +58,8 @@ export default function Header() {
             <div className="acct-menu" role="menu">
               <div className="acct-who"><b>{me.name}</b><small>@{me.handle}</small></div>
               <Link role="menuitem" href={`/profile/${me.handle}`} onClick={() => setMenu(false)}>Your profile</Link>
-              <Link role="menuitem" href="/write" onClick={() => setMenu(false)}>Write an article</Link>
-              <Link role="menuitem" href={`/profile/${me.handle}?tab=articles`} onClick={() => setMenu(false)}>Your articles</Link>
-              <Link role="menuitem" href={`/profile/${me.handle}?tab=saved`} onClick={() => setMenu(false)}>Saved articles</Link>
+              <Link role="menuitem" href="/feed" onClick={() => setMenu(false)}>Write a post</Link>
+              <Link role="menuitem" href={`/profile/${me.handle}?tab=posts`} onClick={() => setMenu(false)}>Your posts</Link>
               <Link role="menuitem" href="/settings" onClick={() => setMenu(false)}>Settings</Link>
               <button role="menuitem" onClick={async () => { setMenu(false); await signOut(); router.refresh(); }}>Sign out</button>
             </div>

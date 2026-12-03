@@ -3,8 +3,9 @@ import { useEffect, useRef, useState } from 'react';
 import { useData } from './DataProvider';
 import { Avatar } from './ui';
 import { preparePostImage, sendJSON } from '@/lib/profile';
+import { MAX_POST as MAX } from '@/lib/consts';
 
-const MAX = 280, MAX_PICS = 4;
+const MAX_PICS = 4;
 const EMOJI = ['⚽', '🥅', '🏆', '🔥', '👏', '😂', '😍', '😮', '😭', '😡', '🤯', '🙌', '💪', '👀', '🎯', '🟨', '🟥', '🧤', '🏟️', '🇦🇿', '🇪🇸', '🇬🇧', '🇩🇪', '🇦🇷'];
 const svg = (d, extra) => <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">{d}{extra}</svg>;
 const I = {

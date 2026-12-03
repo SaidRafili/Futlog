@@ -3,10 +3,9 @@ import Link from 'next/link';
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { useData } from '../DataProvider';
 import MatchCard from '../MatchCard';
-import Photo from '../Photo';
 import PostCard from '../PostCard';
 import { newSeed } from '@/lib/shuffle';
-import { articlePath } from '@/lib/slug';
+import { postPath } from '@/lib/slug';
 import { timeAgo } from '@/lib/util';
 
 // Home page posts: at least 9, 12 fills the 2, 3 and 4 column Pinterest layouts without a ragged last row
@@ -104,7 +103,7 @@ function LeaguePills({ matches }) {
 export default function HomeView() {
   const d = useData();
   const ready = d.status === 'ready';
-  const [arts, setArts] = useState(null), [newest, setNewest] = useState([]), [posts, setPosts] = useState(null);
+  const [newest, setNewest] = useState([]), [posts, setPosts] = useState(null);
   const who = d.me?.handle || '';
   const gridRef = useRef(null);
   const cols = useGridCols(gridRef, [ready]);
@@ -119,17 +118,14 @@ export default function HomeView() {
     // random picks: a weighted random sample (liked / discussed / fresh items come up more often), different on every reload
     const seed = newSeed();   // a fresh seed on every page load / refresh -> a different random mix each time
     getJSON(`/api/posts?tab=mix&limit=${POSTS_SHOWN}&seed=${seed}`).then(j => setPosts(j?.posts || []));
-    getJSON(`/api/articles?sort=random&limit=4&seed=${seed}`).then(j => setArts(j?.articles || []));
-    getJSON('/api/articles?sort=new&limit=3').then(j => setNewest(j?.articles || []));   // "Recently added" stays newest-first
+    getJSON('/api/posts?tab=latest&limit=3').then(j => setNewest(j?.posts || []));   // "Recently added" stays newest-first
   }, [d.meReady, who]);
 
-  const featured = arts?.[0], rest = arts?.slice(1) || [];
-  const meta = a => `${a.category} · ${a.readMinutes || 1} min read`;
-
-  // "Recently added": newest published articles + newest finished matches, newest first
+  // "Recently added": newest posts + newest finished matches, newest first
+  const snip = t => { const x = String(t || '').replace(/\s+/g, ' ').trim(); return x.length > 70 ? x.slice(0, 69).trimEnd() + '…' : x || 'a picture'; };
   const updates = ready ? [
-    ...[...newest].filter(a => a.publishedAt).sort((a, b) => new Date(b.publishedAt) - new Date(a.publishedAt)).slice(0, 3)
-      .map(a => ({ key: 'a' + a.id, t: `New article: ${a.title}`, href: articlePath(a.id, a.title), at: new Date(a.publishedAt).getTime() })),
+    ...[...newest].sort((a, b) => new Date(b.at) - new Date(a.at)).slice(0, 3)
+      .map(p => ({ key: 'p' + p.id, t: `New post by ${p.user.name}: ${snip(p.body)}`, href: postPath(p.id, p.body), at: new Date(p.at).getTime() })),
     ...d.matches.slice(0, 2).map(m => ({ key: 'm' + m.id, t: `New match added: ${d.label(m)}`, href: d.mhref(m), at: m.ts })),
   ].sort((x, y) => y.at - x.at) : [];
 
@@ -153,24 +149,6 @@ export default function HomeView() {
                   onReplies={n => setPosts(l => l.map(x => x.id === p.id ? { ...x, replies: n } : x))} />
               ))}</div>}
         </section>
-
-        <section id="articles">
-          <div className="sec-head"><h2>Articles to read</h2><Link href="/write">Write an article</Link></div>
-          {arts && !featured ? <p className="empty">No articles have been published yet. <Link href="/write" style={{ color: 'var(--accent)' }}>Write the first one.</Link></p> : (
-            <div className="articles">
-              {featured && (
-                <Link className="featured" href={articlePath(featured.id, featured.title)}>
-                  <div className="thumb"><Photo src={featured.cover} alt={featured.title} width={560} height={300} sizes="(max-width: 560px) 100vw, 280px" /></div>
-                  <div><h3>{featured.title}</h3><p>{meta(featured)}</p></div>
-                </Link>
-              )}
-              <div className="article-list">
-                {rest.map(a => <Link key={a.id} href={articlePath(a.id, a.title)}><b>{a.title}</b><span>{meta(a)}</span></Link>)}
-              </div>
-            </div>
-          )}
-        </section>
-
 
         <section>
           <div className="sec-head"><h2>Recently added</h2></div>

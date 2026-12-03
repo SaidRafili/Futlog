@@ -5,13 +5,13 @@ import { dbError, fail, json, readBody } from '@/lib/users';
 export const dynamic = 'force-dynamic';
 export const runtime = 'nodejs';
 
-// POST   /api/likes   body { type: 'article' | 'comment' | 'review' | 'post', id }   -> like it
+// POST   /api/likes   body { type: 'comment' | 'review' | 'post', id }   -> like it
 // DELETE /api/likes   same body                                                      -> remove your like
 // Both answer { liked, count } with the fresh total. (Liking a match is saved as user_matches kind 'liked'.)
 async function parse(req) {
   const g = await requireUser(req, 'Sign in to like things'); if (g.res) return g;
   const b = await readBody(req), type = b?.type, id = bigId(b?.id);
-  if (!LIKE_TARGETS.includes(type) || !id) return { res: fail(400, 'Need type (article, comment, review, post) and id') };
+  if (!LIKE_TARGETS.includes(type) || !id) return { res: fail(400, 'Need type (comment, review, post) and id') };
   return { me: g.me, type, id };
 }
 const count = async (type, id) => (await query('SELECT count(*)::int AS n FROM likes WHERE target_type = $1 AND target_id = $2', [type, id])).rows[0].n;

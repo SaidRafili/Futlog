@@ -3,7 +3,7 @@ import { OG, OG_HEADERS, OG_SIZE, clipText } from '@/lib/ogcard';
 
 export const runtime = 'nodejs';
 
-// GET /og?title=...&sub=...   -> a 1200x630 branded share card (used for the home page, profiles, searches and articles without a cover)
+// GET /og?title=...&sub=...   -> a 1200x630 branded share card (used for the home page, profiles, and searches)
 export async function GET(req) {
   const sp = new URL(req.url).searchParams;
   const title = clipText(sp.get('title') || 'Futlog', 90), sub = clipText(sp.get('sub') || 'Log, rate and revisit the football matches you watch.', 140);

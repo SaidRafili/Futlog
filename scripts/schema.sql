@@ -27,42 +27,13 @@ CREATE TABLE IF NOT EXISTS users (
     location       VARCHAR(100),
     avatar_url     TEXT,
     favourite_team_id INT REFERENCES teams(teamId) ON DELETE SET NULL,
-    is_author      BOOLEAN NOT NULL DEFAULT FALSE,        -- may publish articles
+    is_author      BOOLEAN NOT NULL DEFAULT FALSE,        -- (no longer used: articles were removed)
     created_at     TIMESTAMPTZ NOT NULL DEFAULT now(),    -- "Joined" on the profile page
     updated_at     TIMESTAMPTZ NOT NULL DEFAULT now(),
     CONSTRAINT users_handle_format CHECK (handle ~ '^[a-z0-9._]{3,30}$')   -- lowercase, matches your demo handles
 );
 
 CREATE INDEX IF NOT EXISTS users_favourite_team_idx ON users (favourite_team_id);
-
--- =====================================================================
--- ARTICLES
--- =====================================================================
-CREATE TABLE IF NOT EXISTS articles (
-    article_id    BIGINT GENERATED ALWAYS AS IDENTITY PRIMARY KEY,   -- used in /article/[id]
-    author_id     BIGINT NOT NULL REFERENCES users(user_id) ON DELETE CASCADE,
-    title         VARCHAR(300) NOT NULL,
-    category      VARCHAR(50)  NOT NULL,                  -- "Analysis", "Tactics", "Scouting" ...
-    read_minutes  SMALLINT CHECK (read_minutes > 0),      -- "8 min read"
-    cover_image_url TEXT,
-    body          TEXT[] NOT NULL DEFAULT '{}',           -- one array element per paragraph
-    status        VARCHAR(10) NOT NULL DEFAULT 'draft' CHECK (status IN ('draft', 'published')),
-    published_at  TIMESTAMPTZ,
-    created_at    TIMESTAMPTZ NOT NULL DEFAULT now(),
-    updated_at    TIMESTAMPTZ NOT NULL DEFAULT now(),
-    CONSTRAINT articles_published_has_date CHECK (status <> 'published' OR published_at IS NOT NULL)
-);
-
-CREATE INDEX IF NOT EXISTS articles_author_idx    ON articles (author_id);
-CREATE INDEX IF NOT EXISTS articles_published_idx ON articles (published_at DESC) WHERE status = 'published';
-
--- Matches an article is about (the "ms" list in the demo data).
--- match_id is the eventId from fixtures.csv, so there is no foreign key: that table is not in Postgres.
-CREATE TABLE IF NOT EXISTS article_matches (
-    article_id BIGINT NOT NULL REFERENCES articles(article_id) ON DELETE CASCADE,
-    match_id   INT    NOT NULL,
-    PRIMARY KEY (article_id, match_id)
-);
 
 -- Keep updated_at current automatically
 CREATE OR REPLACE FUNCTION set_updated_at() RETURNS trigger AS $$
@@ -72,8 +43,6 @@ $$ LANGUAGE plpgsql;
 DROP TRIGGER IF EXISTS users_set_updated_at ON users;
 CREATE TRIGGER users_set_updated_at BEFORE UPDATE ON users FOR EACH ROW EXECUTE FUNCTION set_updated_at();
 
-DROP TRIGGER IF EXISTS articles_set_updated_at ON articles;
-CREATE TRIGGER articles_set_updated_at BEFORE UPDATE ON articles FOR EACH ROW EXECUTE FUNCTION set_updated_at();
 
 
 -- =====================================================================
@@ -114,7 +83,7 @@ ALTER TABLE users DROP CONSTRAINT IF EXISTS users_banner_hue_range;
 ALTER TABLE users ADD CONSTRAINT users_banner_hue_range CHECK (banner_hue IS NULL OR banner_hue BETWEEN 0 AND 359);
 -- (avatar_url, bio, location, display_name and favourite_team_id already exist in the users table above)
 
--- Matches a user has marked: watched / liked / on-site.  match_id = fixtures.event_id (no FK, same reason as article_matches).
+-- Matches a user has marked: watched / liked / on-site.  match_id = fixtures.event_id (no FK: fixtures live outside the FK world).
 CREATE TABLE IF NOT EXISTS user_matches (
     user_id    BIGINT NOT NULL REFERENCES users(user_id) ON DELETE CASCADE,
     match_id   INT    NOT NULL,
@@ -153,10 +122,7 @@ CREATE OR REPLACE VIEW user_activity AS
     UNION ALL
     SELECT user_id, 'review', match_id, NULL, review_id, title, rating, created_at FROM reviews
     UNION ALL
-    SELECT follower_id, 'follow', NULL, followee_id, NULL, NULL, NULL, created_at FROM follows
-    UNION ALL
-    SELECT author_id, 'article', NULL, NULL, article_id, title, NULL, published_at
-      FROM articles WHERE status = 'published';
+    SELECT follower_id, 'follow', NULL, followee_id, NULL, NULL, NULL, created_at FROM follows;
 
 
 -- =====================================================================
@@ -180,30 +146,15 @@ CREATE INDEX IF NOT EXISTS auth_attempts_key_idx ON auth_attempts (key, at DESC)
 
 
 -- =====================================================================
--- CONTENT: articles, comments, likes, saves, feed posts, ratings   (safe to re-run)
+-- CONTENT: comments (replies), likes, feed posts, ratings   (safe to re-run)
 -- Everything below replaces the old demo data. All rows belong to a user (users.user_id).
 -- =====================================================================
-
--- ---- articles (table created above): extra columns + indexes ----
-ALTER TABLE articles ADD COLUMN IF NOT EXISTS published_once BOOLEAN NOT NULL DEFAULT FALSE;   -- true after the first publish
-ALTER TABLE articles DROP CONSTRAINT IF EXISTS articles_title_len;
-ALTER TABLE articles ADD CONSTRAINT articles_title_len CHECK (char_length(btrim(title)) >= 3);
-CREATE INDEX IF NOT EXISTS articles_author_status_idx ON articles (author_id, status, updated_at DESC);
-
--- ---- article saves (bookmarks): "Save" button on an article ----
-CREATE TABLE IF NOT EXISTS article_saves (
-    user_id    BIGINT NOT NULL REFERENCES users(user_id)       ON DELETE CASCADE,
-    article_id BIGINT NOT NULL REFERENCES articles(article_id) ON DELETE CASCADE,
-    created_at TIMESTAMPTZ NOT NULL DEFAULT now(),
-    PRIMARY KEY (user_id, article_id)
-);
-CREATE INDEX IF NOT EXISTS article_saves_recent_idx ON article_saves (user_id, created_at DESC);
 
 -- ---- feed posts (the /feed page). Replies to a post are rows in `comments` with target_type = 'post' ----
 CREATE TABLE IF NOT EXISTS posts (
     post_id    BIGINT GENERATED ALWAYS AS IDENTITY PRIMARY KEY,
     user_id    BIGINT NOT NULL REFERENCES users(user_id) ON DELETE CASCADE,
-    body       VARCHAR(280) NOT NULL CHECK (char_length(btrim(body)) >= 1),
+    body       VARCHAR(1000) NOT NULL CHECK (char_length(btrim(body)) >= 1),
     match_id   INT,                                       -- optional tagged match (fixtures.event_id, no FK)
     edited_at  TIMESTAMPTZ,
     created_at TIMESTAMPTZ NOT NULL DEFAULT now(),
@@ -213,15 +164,13 @@ CREATE INDEX IF NOT EXISTS posts_recent_idx ON posts (created_at DESC);
 CREATE INDEX IF NOT EXISTS posts_user_idx   ON posts (user_id, created_at DESC);
 
 -- ---- comments: ONE table for every kind of thing that can be commented on ----
---   target_type 'match'   -> target_id = fixtures.event_id  (no FK: same reason as user_matches)
---   target_type 'article' -> target_id = articles.article_id
 --   target_type 'review'  -> target_id = reviews.review_id
 --   target_type 'post'    -> target_id = posts.post_id
 --   parent_id = the comment this one replies to (NULL = top level)
 CREATE TABLE IF NOT EXISTS comments (
     comment_id  BIGINT GENERATED ALWAYS AS IDENTITY PRIMARY KEY,
     user_id     BIGINT NOT NULL REFERENCES users(user_id) ON DELETE CASCADE,
-    target_type VARCHAR(10) NOT NULL CHECK (target_type IN ('match', 'article', 'review', 'post')),
+    target_type VARCHAR(10) NOT NULL CHECK (target_type IN ('review', 'post')),
     target_id   BIGINT NOT NULL,
     parent_id   BIGINT REFERENCES comments(comment_id) ON DELETE CASCADE,
     body        TEXT NOT NULL CHECK (char_length(btrim(body)) BETWEEN 1 AND 1000),
@@ -233,10 +182,10 @@ CREATE INDEX IF NOT EXISTS comments_target_idx ON comments (target_type, target_
 CREATE INDEX IF NOT EXISTS comments_user_idx   ON comments (user_id, created_at DESC);
 CREATE INDEX IF NOT EXISTS comments_parent_idx ON comments (parent_id);
 
--- ---- likes: ONE table for articles, comments, posts and reviews (a match "like" is user_matches.kind = 'liked') ----
+-- ---- likes: ONE table for comments, posts and reviews (a match "like" is user_matches.kind = 'liked') ----
 CREATE TABLE IF NOT EXISTS likes (
     user_id     BIGINT NOT NULL REFERENCES users(user_id) ON DELETE CASCADE,
-    target_type VARCHAR(10) NOT NULL CHECK (target_type IN ('article', 'comment', 'review', 'post')),
+    target_type VARCHAR(10) NOT NULL CHECK (target_type IN ('comment', 'review', 'post')),
     target_id   BIGINT NOT NULL,
     created_at  TIMESTAMPTZ NOT NULL DEFAULT now(),
     PRIMARY KEY (user_id, target_type, target_id)         -- one like per user per thing
@@ -271,8 +220,6 @@ BEGIN
 END;
 $$ LANGUAGE plpgsql;
 
-DROP TRIGGER IF EXISTS articles_cleanup ON articles;
-CREATE TRIGGER articles_cleanup AFTER DELETE ON articles FOR EACH ROW EXECUTE FUNCTION delete_target_children('article', 'article_id');
 DROP TRIGGER IF EXISTS posts_cleanup ON posts;
 CREATE TRIGGER posts_cleanup    AFTER DELETE ON posts    FOR EACH ROW EXECUTE FUNCTION delete_target_children('post', 'post_id');
 DROP TRIGGER IF EXISTS reviews_cleanup ON reviews;
@@ -290,10 +237,7 @@ CREATE OR REPLACE VIEW user_activity AS
     UNION ALL
     SELECT follower_id, 'follow', NULL, followee_id, NULL, NULL, NULL, created_at FROM follows
     UNION ALL
-    SELECT author_id, 'article', NULL, NULL, article_id, title, NULL, published_at
-      FROM articles WHERE status = 'published'
-    UNION ALL
-    SELECT user_id, 'comment', CASE WHEN target_type = 'match' THEN target_id::int END, NULL, comment_id,
+    SELECT user_id, 'comment', NULL::int, NULL, comment_id,
            left(body, 140), NULL, created_at
       FROM comments;
 
@@ -321,7 +265,7 @@ CREATE TABLE IF NOT EXISTS post_images (
 
 
 -- =====================================================================
--- SEARCH: typo-tolerant matching for people, articles and posts   (safe to re-run)
+-- SEARCH: typo-tolerant matching for people and posts   (safe to re-run)
 -- =====================================================================
 -- pg_trgm gives "did you mean" style fuzzy matching ("bellingam" finds "Bellingham"). It ships with Postgres and Neon, but if your host
 -- does not allow it the search still works (exact / prefix / word-start / contains matching), it just is not typo tolerant.
@@ -392,3 +336,38 @@ CREATE TRIGGER predictions_set_updated_at BEFORE UPDATE ON predictions FOR EACH 
 
 -- ---- e-mail notifications: send a Gmail message when someone replies to / comments on your content (safe to re-run) ----
 ALTER TABLE users ADD COLUMN IF NOT EXISTS notify_replies BOOLEAN NOT NULL DEFAULT TRUE;   -- Settings -> "Email me when someone replies"
+
+
+-- =====================================================================
+-- REMOVE ARTICLES, MATCH-PAGE COMMENTS; POSTS UP TO 1000 CHARACTERS
+-- Safe to re-run. Upgrades an existing database in place. (The tables above no longer create articles at all.)
+-- Order matters: the activity view and the comment / like checks must stop pointing at articles BEFORE the tables are dropped.
+-- =====================================================================
+-- posts: 280 -> 1000 characters (widening a varchar never rewrites or loses data)
+ALTER TABLE posts ALTER COLUMN body TYPE VARCHAR(1000);
+
+-- the Activity tab no longer lists articles (same columns as before)
+CREATE OR REPLACE VIEW user_activity AS
+    SELECT user_id, kind AS type, match_id, NULL::BIGINT AS target_user_id, NULL::BIGINT AS ref_id,
+           NULL::TEXT AS title, NULL::SMALLINT AS rating, created_at
+      FROM user_matches
+    UNION ALL
+    SELECT user_id, 'review', match_id, NULL, review_id, title, rating, created_at FROM reviews
+    UNION ALL
+    SELECT follower_id, 'follow', NULL, followee_id, NULL, NULL, NULL, created_at FROM follows
+    UNION ALL
+    SELECT user_id, 'comment', NULL::int, NULL, comment_id, left(body, 140), NULL, created_at FROM comments;
+
+-- delete what hung off articles and match pages (replies to those comments go with them via parent_id ON DELETE CASCADE)
+DELETE FROM likes    WHERE target_type = 'article'
+                        OR (target_type = 'comment' AND target_id IN (SELECT comment_id FROM comments WHERE target_type IN ('article', 'match')));
+DELETE FROM comments WHERE target_type IN ('article', 'match');
+
+-- the allowed kinds shrink to what still exists
+ALTER TABLE comments DROP CONSTRAINT IF EXISTS comments_target_type_check;
+ALTER TABLE comments ADD  CONSTRAINT comments_target_type_check CHECK (target_type IN ('review', 'post'));
+ALTER TABLE likes    DROP CONSTRAINT IF EXISTS likes_target_type_check;
+ALTER TABLE likes    ADD  CONSTRAINT likes_target_type_check    CHECK (target_type IN ('comment', 'review', 'post'));
+
+-- the article tables themselves (article_images only exists if scripts/article_images.sql was ever run)
+DROP TABLE IF EXISTS article_saves, article_matches, article_images, articles CASCADE;

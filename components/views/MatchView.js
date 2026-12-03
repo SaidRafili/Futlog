@@ -1,22 +1,19 @@
 'use client';
-import Link from 'next/link';
 import { notFound, useParams } from 'next/navigation';
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { useData } from '../DataProvider';
-import CommentSection from '../Comments';
 import Photo from '../Photo';
 import PostCard from '../PostCard';
 import PostComposer from '../PostComposer';
 import { Crest, MiniBadge } from '../ui';
 import { COMPC, COMPN } from '@/lib/consts';
 import { sendJSON } from '@/lib/profile';
-import { fmt, ord, timeAgo } from '@/lib/util';
-import { articlePath, parseId } from '@/lib/slug';
+import { fmt, ord } from '@/lib/util';
+import { parseId } from '@/lib/slug';
 
 const IC = {
   eye: <svg viewBox="0 0 64 44"><path d="M2 22C10 8 22 2 32 2s22 6 30 20c-8 14-20 20-30 20S10 36 2 22z" fill="currentColor" /><circle cx="32" cy="22" r="11" fill="#030305" /><circle cx="32" cy="22" r="5" fill="currentColor" /></svg>,
-  heart: <svg viewBox="0 0 64 60"><path d="M32 58S4 40 4 20A14 14 0 0 1 32 14a14 14 0 0 1 28 6c0 20-28 38-28 38z" fill="currentColor" /></svg>,
-  chat: <svg viewBox="0 0 64 60"><path d="M6 6h52a4 4 0 0 1 4 4v30a4 4 0 0 1-4 4H30L14 58V44H6a4 4 0 0 1-4-4V10a4 4 0 0 1 4-4z" fill="currentColor" /></svg>
+  heart: <svg viewBox="0 0 64 60"><path d="M32 58S4 40 4 20A14 14 0 0 1 32 14a14 14 0 0 1 28 6c0 20-28 38-28 38z" fill="currentColor" /></svg>
 };
 
 export default function MatchView() {
@@ -33,13 +30,11 @@ function MatchPage({ m }) {
   const { T, detail, marks, setMark, me, meReady, openAuth } = useData();
   const h = T[m.h], a = T[m.a], d = detail(m);
   const watched = marks.watched.has(m.id), liked = marks.liked.has(m.id); // saved to the profile in PostgreSQL
-  const [tab, setTab] = useState('comments');
-  const tabsRef = useRef(null);
   const who = me?.handle || '';
 
   // counts, average rating and your own rating: GET /api/matches/:id (nothing here is made up)
   const [stats, setStats] = useState(null);
-  const [ccount, setCcount] = useState(null), [acount, setAcount] = useState(null), [pcount, setPcount] = useState(null);   // live counts once a tab has loaded
+  const [pcount, setPcount] = useState(null);   // live post count once the posts have loaded
   const base = useRef({ watched: false, liked: false });
   useEffect(() => {
     if (!meReady) return;
@@ -109,8 +104,6 @@ function MatchPage({ m }) {
             <div className="actions">
               <button className={watched ? 'on' : ''} aria-pressed={watched} aria-label="Watched" title="Mark as watched" style={{ color: 'var(--accent)' }} onClick={() => setMark(m.id, 'watched', !watched)}>{IC.eye}<span>{fmt(Math.max(0, views))}</span></button><i className="div" />
               <button className={liked ? 'on' : ''} aria-pressed={liked} aria-label="Like" title="Like this match" style={{ color: '#ef2b3a' }} onClick={() => setMark(m.id, 'liked', !liked)}>{IC.heart}<span>{fmt(Math.max(0, likes))}</span></button><i className="div" />
-              <button className="on" aria-label="Go to comments" title="Go to comments" style={{ color: 'var(--accent)' }}
-                onClick={() => { setTab('comments'); tabsRef.current?.scrollIntoView({ behavior: 'smooth' }); }}>{IC.chat}<span>{fmt(ccount ?? stats?.comments ?? 0)}</span></button>
             </div>
             <div className="rate">
               <div className="rate-bars" role="group" aria-label="Rate this match">
@@ -137,16 +130,10 @@ function MatchPage({ m }) {
         </aside>
 
         <div className="mp-main">
-          <div className="tabs" ref={tabsRef} role="tablist">
-            {[['comments', ccount ?? stats?.comments], ['articles', acount ?? stats?.articles], ['posts', pcount ?? stats?.posts]].map(([t, n]) => (
-              <button key={t} role="tab" aria-selected={tab === t} onClick={() => setTab(t)}>{t}{n == null ? null : <span className="tab-count">{fmt(n)}</span>}</button>
-            ))}
+          <div className="tabs" role="tablist">
+            <button role="tab" aria-selected="true">posts{(pcount ?? stats?.posts) == null ? null : <span className="tab-count">{fmt(pcount ?? stats?.posts)}</span>}</button>
           </div>
-          <div hidden={tab !== 'comments'}>
-            <CommentSection type="match" id={m.id} placeholder="Add a comment on this match" onCount={setCcount} />
-          </div>
-          <div hidden={tab !== 'articles'}><MatchArticles m={m} active={tab === 'articles'} onCount={setAcount} /></div>
-          <div hidden={tab !== 'posts'}><MatchPosts m={m} active={tab === 'posts'} onCount={setPcount} /></div>
+          <MatchPosts m={m} active onCount={setPcount} />
         </div>
       </section>
     </main>
@@ -187,36 +174,6 @@ function MatchEvents({ m, fallback }) {
         );
       })}
     </ol>
-  );
-}
-
-// Articles tagged with this match: GET /api/articles?matchId=
-function MatchArticles({ m, active, onCount }) {
-  const { meReady, me } = useData();
-  const [list, setList] = useState(null), [error, setError] = useState('');
-  useEffect(() => {
-    if (!active || !meReady || list) return;
-    fetch('/api/articles?sort=top&limit=30&matchId=' + m.id, { cache: 'no-store' })
-      .then(async r => { const j = await r.json().catch(() => ({})); if (!r.ok) throw new Error(j.error || 'HTTP ' + r.status); setList(j.articles); })
-      .catch(e => { setError(e.message); setList([]); });
-  }, [active, meReady, m.id, list, me]);
-  useEffect(() => { if (list) onCount?.(list.length); }, [list, onCount]);
-  if (error) return <p className="st-err c-err" role="alert">Could not load articles: {error}</p>;
-  if (!list) return <p className="empty">Loading…</p>;
-  if (!list.length) return <p className="empty">No articles about this match yet. <Link href="/write" style={{ color: 'var(--accent)' }}>Write the first one.</Link></p>;
-  return (
-    <div className="mp-arts">
-      {list.map(a => (
-        <Link key={a.id} className="mp-art" href={articlePath(a.id, a.title)}>
-          <div className="mp-art-img"><span aria-hidden="true">{a.category.slice(0, 1)}</span><Photo src={a.cover} alt={a.title} width={240} height={168} sizes="120px" /></div>
-          <div className="mp-art-t">
-            <h3>{a.title}</h3>
-            <p>{a.category} · {a.readMinutes || 1} min read · by {a.author.name}</p>
-            <p className="mp-art-s">♥ {a.likes} · 💬 {a.comments}{a.publishedAt ? ' · ' + timeAgo(a.publishedAt) : ''}</p>
-          </div>
-        </Link>
-      ))}
-    </div>
   );
 }
 

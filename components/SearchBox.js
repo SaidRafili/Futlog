@@ -6,21 +6,21 @@ import { useData } from './DataProvider';
 import { Avatar } from './ui';
 import { searchTeams } from '@/lib/matchsearch';
 import { profileHref } from '@/lib/util';
-import { articlePath } from '@/lib/slug';
+import { postPath } from '@/lib/slug';
 
 const RECENT_KEY = 'futlog_recent_searches';
 const readRecent = () => { try { const a = JSON.parse(localStorage.getItem(RECENT_KEY) || '[]'); return Array.isArray(a) ? a.filter(x => typeof x === 'string').slice(0, 6) : []; } catch { return []; } };
 const writeRecent = a => { try { localStorage.setItem(RECENT_KEY, JSON.stringify(a)); } catch { /* private mode: no history, that is fine */ } };
 const href = (q, type) => '/search?' + new URLSearchParams(type ? { q, type } : { q });
 
-// The header's search box with a live drop-down: people, articles and teams as you type, recent searches when it is empty.
+// The header's search box with a live drop-down: people, posts and teams as you type, recent searches when it is empty.
 // Arrow keys move through the list, Enter opens the highlighted row (or runs the search), Esc closes.
 export default function SearchBox() {
   const router = useRouter(), pathname = usePathname(), sp = useSearchParams();
   const d = useData();
   const initial = pathname === '/search' ? (sp.get('q') || '') : '';
   const [v, setV] = useState(initial), [open, setOpen] = useState(false), [act, setAct] = useState(-1);
-  const [remote, setRemote] = useState({ q: '', people: [], articles: [] }), [recent, setRecent] = useState([]);
+  const [remote, setRemote] = useState({ q: '', people: [], posts: [] }), [recent, setRecent] = useState([]);
   const box = useRef(null);
   useEffect(() => setV(initial), [initial]);
 
@@ -30,7 +30,7 @@ export default function SearchBox() {
     const ctl = new AbortController();
     const t = setTimeout(() => {
       fetch('/api/search/suggest?q=' + encodeURIComponent(q), { signal: ctl.signal, cache: 'no-store' })
-        .then(r => r.ok ? r.json() : null).then(j => { if (j) setRemote({ q, people: j.people, articles: j.articles }); }).catch(() => {});
+        .then(r => r.ok ? r.json() : null).then(j => { if (j) setRemote({ q, people: j.people, posts: j.posts }); }).catch(() => {});
     }, 200);
     return () => { clearTimeout(t); ctl.abort(); };
   }, [q]);
@@ -49,7 +49,7 @@ export default function SearchBox() {
     return [
       ...teams.map(t => ({ key: 't' + t.id, group: 'Teams', href: href(t.n, 'matches'), label: t.n, kind: 'team', t })),
       ...(fresh ? remote.people.map(p => ({ key: 'p' + p.handle, group: 'People', href: profileHref(p.handle), label: p.name, sub: '@' + p.handle, kind: 'person', p })) : []),
-      ...(fresh ? remote.articles.map(a => ({ key: 'a' + a.id, group: 'Articles', href: articlePath(a.id, a.title), label: a.title, sub: `${a.category} · ${a.author}`, kind: 'article' })) : []),
+      ...(fresh ? remote.posts.map(x => ({ key: 'x' + x.id, group: 'Posts', href: postPath(x.id, x.body), label: x.body.length > 80 ? x.body.slice(0, 79).trimEnd() + '…' : x.body || 'Picture', sub: 'by ' + x.author, kind: 'post' })) : []),
     ];
   }, [q, recent, teams, remote, fresh]);
   useEffect(() => setAct(-1), [rows.length, q]);
@@ -68,7 +68,7 @@ export default function SearchBox() {
   let last = '';
   return (
     <form className="search" role="search" onSubmit={submit} ref={box}>
-      <input type="search" name="q" value={v} autoComplete="off" spellCheck="false" placeholder="Search matches, people, articles"
+      <input type="search" name="q" value={v} autoComplete="off" spellCheck="false" placeholder="Search matches, people, posts"
         aria-label="Search Futlog" role="combobox" aria-expanded={!!show} aria-controls="sb-list" aria-autocomplete="list" aria-activedescendant={act >= 0 ? 'sb-' + act : undefined}
         onChange={e => { setV(e.target.value); setOpen(true); }} onFocus={() => { setRecent(readRecent()); setOpen(true); }} onKeyDown={key} />
       <button type="submit" aria-label="Search"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="3"><circle cx="11" cy="11" r="7" /><path d="M20 20l-4-4" /></svg></button>
@@ -82,7 +82,7 @@ export default function SearchBox() {
                 {head && <div className="sb-head">{head}</div>}
                 <Link role="option" id={'sb-' + i} aria-selected={act === i} className={`sb-row${act === i ? ' on' : ''}`} href={r.href} onClick={e => { e.preventDefault(); go(r.href, r.kind === 'recent' ? r.label : q); }} onMouseEnter={() => setAct(i)}>
                   {r.kind === 'person' ? <Avatar name={r.p.name} src={r.p.avatar} className="sb-av" size={28} />
-                    : <span className="sb-ico">{r.kind === 'team' ? '⚽' : r.kind === 'article' ? '✎' : '↺'}</span>}
+                    : <span className="sb-ico">{r.kind === 'team' ? '⚽' : r.kind === 'post' ? '✎' : '↺'}</span>}
                   <span className="sb-t"><b>{r.label}</b>{r.sub && <small>{r.sub}</small>}</span>
                 </Link>
               </div>

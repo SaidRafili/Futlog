@@ -5,16 +5,14 @@ import { useCallback, useEffect, useMemo, useState } from 'react';
 import { useData } from '../DataProvider';
 import MatchCard from '../MatchCard';
 import PostCard from '../PostCard';
-import Photo from '../Photo';
 import { Avatar, FollowButton } from '../ui';
 import { highlightParts, tokens } from '@/lib/fold';
 import { searchMatches } from '@/lib/matchsearch';
-import { fmt, profileHref, shortDate, uniq } from '@/lib/util';
-import { articlePath } from '@/lib/slug';
+import { fmt, profileHref, uniq } from '@/lib/util';
 
 const CAP = 120, PAGE = 20, PREVIEW = 4;
-const TABS = [['all', 'All'], ['matches', 'Matches'], ['articles', 'Articles'], ['people', 'People'], ['posts', 'Posts']];
-const REMOTE = ['people', 'articles', 'posts'];
+const TABS = [['all', 'All'], ['matches', 'Matches'], ['people', 'People'], ['posts', 'Posts']];
+const REMOTE = ['people', 'posts'];
 
 const Mark = ({ text, words }) => words.length ? highlightParts(text, words).map((p, i) => p.hit ? <mark key={i}>{p.t}</mark> : p.t) : text;
 
@@ -26,25 +24,12 @@ function PersonRow({ p, words }) {
         <Avatar name={p.name} src={p.avatar} className="sr-av" size={48} />
         <span>
           <b><Mark text={p.name} words={words} /></b>
-          <small>@<Mark text={p.handle} words={words} />{p.isAuthor ? ' · Author' : ''} · {fmt(p.followers)} follower{p.followers === 1 ? '' : 's'}</small>
+          <small>@<Mark text={p.handle} words={words} /> · {fmt(p.followers)} follower{p.followers === 1 ? '' : 's'}</small>
           {p.bio ? <em><Mark text={p.bio} words={words} /></em> : null}
         </span>
       </Link>
       {p.handle === me?.handle ? null : <FollowButton h={p.handle} />}
     </div>
-  );
-}
-
-function ArticleRow({ a, words }) {
-  return (
-    <Link className="sr-art" href={articlePath(a.id, a.title)}>
-      <div className="sr-thumb"><span aria-hidden="true">{a.category.slice(0, 1)}</span><Photo src={a.cover} alt={a.title} width={240} height={168} sizes="(max-width: 560px) 88px, 120px" /></div>
-      <div>
-        <h3><Mark text={a.title} words={words} /></h3>
-        <p className="sr-meta">{a.category} · by {a.author.name} · {a.readMinutes || 1} min read{a.publishedAt ? ' · ' + shortDate(a.publishedAt) : ''} · ♥ {a.likes} · 💬 {a.comments}</p>
-        {a.snippet ? <p className="sr-snip">…<Mark text={a.snippet} words={words} />…</p> : null}
-      </div>
-    </Link>
   );
 }
 
@@ -63,7 +48,7 @@ export default function SearchView() {
     return () => { document.title = prev; };
   }, [q]);
 
-  // people / articles / posts come from the server; `data[type] = { items, total }`, counts for the other tabs come along with it
+  // people / posts come from the server; `data[type] = { items, total }`, counts for the other tabs come along with it
   const [data, setData] = useState({}), [loading, setLoading] = useState(true), [err, setErr] = useState(''), [more, setMore] = useState(false);
   const [open, setOpen] = useState(() => new Set());
 
@@ -117,7 +102,6 @@ export default function SearchView() {
   const seeAll = (t, n, shown) => n > shown ? <button className="sr-all" onClick={() => nav({ type: t })}>See all {n.toLocaleString()}</button> : null;
 
   const peopleList = it => it?.length ? <div className="sr-list">{it.map(p => <PersonRow key={p.handle} p={p} words={words} />)}</div> : null;
-  const articleList = it => it?.length ? <div className="sr-list">{it.map(a => <ArticleRow key={a.id} a={a} words={words} />)}</div> : null;
   const postList = it => it?.length ? <div>{it.map(p => (
     <PostCard key={p.id} p={p} m={p.matchId ? d.byId(p.matchId) : null} mark={words} isOpen={open.has(p.id)} onToggle={() => toggle(p.id)} onReplies={n => updatePost(p.id, x => ({ ...x, replies: n }))} />
   ))}</div> : null;
@@ -139,16 +123,15 @@ export default function SearchView() {
   if (type === 'all') {
     const parts = [
       ['people', 'People', peopleList(data.people?.items), seeAll('people', data.people?.total, PREVIEW)],
-      ['articles', 'Articles', articleList(data.articles?.items), seeAll('articles', data.articles?.total, PREVIEW)],
       ['matches', 'Matches', matchGrid(ms, 6), seeAll('matches', msAll.length, 6)],
       ['posts', 'Posts', postList(data.posts?.items), seeAll('posts', data.posts?.total, PREVIEW)],
     ];
-    if (q.trim().startsWith('#')) parts.unshift(parts.splice(3, 1)[0]);       // a #hashtag is a search for posts first
+    if (q.trim().startsWith('#')) parts.unshift(parts.splice(2, 1)[0]);       // a #hashtag is a search for posts first
     content = parts.map(([k, t, body, more]) => section(k, t, body, more));
   } else if (type === 'matches') {
     content = section('m', `Matches${msAll.length ? ` (${msAll.length.toLocaleString()})` : ''}`, matchGrid(ms, CAP), filters);
   } else {
-    const cur = data[type], body = { people: peopleList, articles: articleList, posts: postList }[type](cur?.items);
+    const cur = data[type], body = { people: peopleList, posts: postList }[type](cur?.items);
     content = section(type, TABS.find(t => t[0] === type)[1], body && (
       <>{body}{cur.items.length < cur.total && <p className="sr-more"><button className="btn" onClick={loadMore} disabled={more}>{more ? 'Loading…' : `Show more (${cur.total - cur.items.length} left)`}</button></p>}</>
     ));

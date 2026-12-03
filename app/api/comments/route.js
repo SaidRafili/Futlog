@@ -9,16 +9,16 @@ import { parseSeed, pickRandom } from '@/lib/shuffle';
 export const dynamic = 'force-dynamic';
 export const runtime = 'nodejs';
 
-// GET /api/comments?type=match|article|review|post&id=123&sort=new|top|old
+// GET /api/comments?type=review|post&id=123&sort=new|top|old
 //     -> every comment (and reply) on that thing, with its author, like count and whether you liked / wrote it
-// GET /api/comments?type=match&top=1&limit=3
+// GET /api/comments?type=post&top=1&limit=3
 //     -> the most-liked comments of that type across the whole site
-// GET /api/comments?type=match&top=1&random=1&limit=3
+// GET /api/comments?type=post&top=1&random=1&limit=3
 //     -> a weighted random sample of recent comments of that type (home page); different on every request, &seed=123 repeats it
 export async function GET(req) {
   const sp = new URL(req.url).searchParams;
   const type = sp.get('type');
-  if (!TARGETS.includes(type)) return fail(400, 'type must be match, article, review or post');
+  if (!TARGETS.includes(type)) return fail(400, 'type must be review or post');
   try {
     const me = await getSessionUser(), meId = me?.user_id ?? null;
     if (sp.get('top') === '1') {
@@ -44,7 +44,7 @@ export async function POST(req) {
   const g = await requireUser(req, 'Sign in to comment'); if (g.res) return g.res;
   const b = await readBody(req); if (!b) return fail(400, 'Send a JSON body');
   const type = b.type, id = bigId(b.id), text = String(b.body ?? '').trim();
-  if (!TARGETS.includes(type) || !id) return fail(400, 'Need type (match, article, review, post) and id');
+  if (!TARGETS.includes(type) || !id) return fail(400, 'Need type (review, post) and id');
   if (!text) return fail(400, 'Write something first');
   if (text.length > MAX_COMMENT) return fail(400, `Comments are limited to ${MAX_COMMENT} characters`);
   try {

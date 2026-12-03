@@ -10,10 +10,9 @@ import { PTABS, SORTS } from '@/lib/consts';
 import { fetchProfile, fromApi } from '@/lib/profile';
 import { timeAgo } from '@/lib/util';
 import { daysAgo, hue, tAgo, uniq } from '@/lib/util';
-import { articlePath } from '@/lib/slug';
 import Photo from '../Photo';
 
-// cover = the article's banner from the database; without one the card keeps the striped gradient placeholder
+// cover = an optional banner image; without one the card keeps the striped gradient placeholder
 function PCard({ href, t, meta, d, a, b, cover }) {
   return (
     <Link className="pcard" href={href}>
@@ -58,11 +57,10 @@ function ProfileLoader({ h, tab, sub }) {
 }
 
 // The Liked tab has one segment per kind of thing the user liked (shown as a switch above the list).
-const LIKED_SEGS = [['games', 'Games'], ['posts', 'Posts'], ['comments', 'Comments'], ['articles', 'Articles']];
-const LOCK = <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><rect x="4" y="10.5" width="16" height="10.5" rx="2.5" /><path d="M8 10.5V7.5a4 4 0 0 1 8 0v3" /></svg>;
+const LIKED_SEGS = [['games', 'Games'], ['posts', 'Posts'], ['comments', 'Comments']];
 
 const ACT = {
-  watched: ['Watched', 'eye'], liked: ['Liked', 'heart'], review: ['Reviewed', 'star'], comment: ['Commented', 'chat'], follow: ['Started following', 'user'], article: ['Published', 'doc'],
+  watched: ['Watched', 'eye'], liked: ['Liked', 'heart'], review: ['Reviewed', 'star'], comment: ['Commented', 'chat'], follow: ['Started following', 'user'],
 };
 const ICON = {
   eye: <path d="M2 12s4-7 10-7 10 7 10 7-4 7-10 7S2 12 2 12zm10-3a3 3 0 1 0 0 6 3 3 0 0 0 0-6z" />,
@@ -70,7 +68,6 @@ const ICON = {
   pin: <path d="M12 22s7-6.2 7-12a7 7 0 0 0-14 0c0 5.8 7 12 7 12zm0-9a3 3 0 1 1 0-6 3 3 0 0 1 0 6z" />,
   star: <path d="M12 2l3 6.5 7 .9-5.2 4.8 1.4 7L12 17.8 5.8 21.2l1.4-7L2 9.4l7-.9z" />,
   user: <path d="M12 12a4.5 4.5 0 1 0 0-9 4.5 4.5 0 0 0 0 9zm-9 9c0-5 4-7 9-7s9 2 9 7z" />,
-  doc: <path d="M6 2h9l5 5v15H6zm8 1.5V8h4.5" />,
   chat: <path d="M4 4h16v12H9l-5 4z" />,
 };
 
@@ -79,7 +76,6 @@ function ActivityRow({ a, label, mhref }) {
   let what = null;
   if (a.match) what = <Link href={mhref(a.match)}>{label(a.match)}</Link>;
   if (a.type === 'follow') what = <Link href={`/profile/${a.handle}`}>{a.name || a.handle}</Link>;
-  if (a.type === 'article') what = <Link href={articlePath(a.refId, a.title)}>{a.title}</Link>;
   return (
     <li>
       <span className={`act-ic t-${a.type}`}><svg viewBox="0 0 24 24" width="14" height="14" fill="currentColor" aria-hidden="true">{ICON[icon]}</svg></span>
@@ -91,17 +87,17 @@ function ActivityRow({ a, label, mhref }) {
   );
 }
 
-// Posts / comments / articles of one user, fetched when that tab or segment is opened.
+// Posts / comments of one user, fetched when that tab or segment is opened.
 //   mode 'written': what the user wrote themselves (Posts and Comments tabs)   -> /api/users/:h/written
 //   mode 'liked'  : what the user liked (segments of the Liked tab)             -> /api/users/:h/likes
 function UserContent({ h, mode, type, name, q, s }) {
-  const { byId, label, mhref } = useData();
+  const { byId } = useData();
   const [st, setSt] = useState({ phase: 'loading' }), [open, setOpen] = useState(() => new Set());
   useEffect(() => {
     let dead = false;
     fetch(`/api/users/${encodeURIComponent(h)}/${mode === 'written' ? 'written' : 'likes'}?type=${type}`, { cache: 'no-store' })
       .then(async r => { const j = await r.json().catch(() => ({})); if (!r.ok) throw new Error(j.error || 'HTTP ' + r.status); return j; })
-      .then(j => { if (!dead) setSt({ phase: 'ready', items: j.posts || j.comments || j.articles || [] }); })
+      .then(j => { if (!dead) setSt({ phase: 'ready', items: j.posts || j.comments || [] }); })
       .catch(e => { if (!dead) setSt({ phase: 'error', message: e.message }); });
     return () => { dead = true; };
   }, [h, mode, type]);
@@ -117,9 +113,8 @@ function UserContent({ h, mode, type, name, q, s }) {
       onToggle={() => setOpen(o => { const n = new Set(o); n.has(p.id) ? n.delete(p.id) : n.add(p.id); return n; })} />
   ));
   if (type === 'comment') return <div className="pf-lc">{items.map(c => {
-    const m = c.type === 'match' ? byId(c.targetId) : null;
-    const href = c.type === 'article' ? `/article/${c.targetId}` : c.type === 'post' ? `/post/${c.targetId}` : m ? mhref(m) : null;
-    const on = c.type === 'match' ? (m ? `on ${label(m)}` : 'on a match') : c.type === 'article' ? 'on an article' : c.type === 'post' ? 'on a post' : 'on a review';
+    const href = c.type === 'post' ? `/post/${c.targetId}` : null;
+    const on = c.type === 'post' ? 'on a post' : 'on a review';
     return (
       <article key={c.id} className="comment">
         <div className="c-head">
@@ -131,9 +126,7 @@ function UserContent({ h, mode, type, name, q, s }) {
       </article>
     );
   })}</div>;
-  return <div className="pf-cards">{items.map(a => (
-    <PCard key={a.id} cover={a.cover} href={articlePath(a.id, a.title)} t={a.title} meta={`${a.category} · by ${a.author.name}`} d={Math.max(1, (Date.now() - new Date(a.publishedAt || a.updatedAt)) / 864e5)} a={`hsl(${hue(a.title)} 50% 35%)`} b={`hsl(${hue(a.title) + 60} 50% 25%)`} />
-  ))}</div>;
+  return null;
 }
 
 function ProfilePage({ h, tab, sub, u }) {
@@ -142,11 +135,10 @@ function ProfilePage({ h, tab, sub, u }) {
   const me = !!session && h === session.handle;
   const [q, setQ] = useState(''), [f, setF] = useState(''), [s, setS] = useState('new');
 
-  const stats = [['matches', u.watched.length, 'Watched'], ['liked', u.liked.length, 'Liked'], ['articles', u.arts.filter(a => !a.draft).length, 'Articles']];
+  const stats = [['matches', u.watched.length, 'Watched'], ['liked', u.liked.length, 'Liked'], ['posts', u.counts.posts, 'Posts']];
   const likedGames = tab === 'liked' && sub === 'games';
-  const likedOther = tab === 'liked' && !likedGames;          // liked posts / comments / articles come from the API
+  const likedOther = tab === 'liked' && !likedGames;          // liked posts / comments come from the API
   const written = tab === 'posts' || tab === 'comments';      // what this user wrote themselves
-  const lockedOut = tab === 'saved' && !me;
   const filterOpts = tab === 'matches' || likedGames
     ? ['League', ...uniq(matches, 'comp')].map((c, i) => [i ? c : '', c])
     : tab === 'reviews' ? [['', 'All ratings'], ['8', '8+ rating'], ['9', '9+ rating']] : null;
@@ -156,9 +148,7 @@ function ProfilePage({ h, tab, sub, u }) {
   if (written) {
     list = <UserContent key={tab} h={h} mode="written" type={tab === 'posts' ? 'post' : 'comment'} name={u.name} q={q} s={s} />;
   } else if (likedOther) {
-    list = <UserContent key={sub} h={h} mode="liked" type={{ posts: 'post', comments: 'comment', articles: 'article' }[sub]} name={u.name} q={q} s={s} />;
-  } else if (lockedOut) {
-    list = <p className="empty">Saved articles are private.</p>;
+    list = <UserContent key={sub} h={h} mode="liked" type={{ posts: 'post', comments: 'comment' }[sub]} name={u.name} q={q} s={s} />;
   } else {
     let items = [], mode = 'cards';
     const daysOf = (key, m) => u.days[key][m.id] ?? 1;
@@ -171,10 +161,6 @@ function ProfilePage({ h, tab, sub, u }) {
     } else if (tab === 'reviews') {
       items = u.reviews.map((v, i) => ({ key: i, d: v.d, x: v.t + ' ' + label(v.m), f: v.r,
         node: <PCard href={mhref(v.m)} t={v.t} meta={`${T[v.m.h].n} ${v.m.hs}–${v.m.as} ${T[v.m.a].n} · ${v.r}/10`} d={v.d} a={T[v.m.h].c} b={T[v.m.a].c} /> }));
-    } else if (tab === 'articles' || tab === 'saved') {
-      items = (tab === 'saved' ? u.saved : u.arts).map(a => ({ key: a.id, d: a.d, x: a.t,
-        node: <div className="pc-wrap"><PCard cover={a.cover} href={articlePath(a.id, a.t)} t={a.t} meta={a.m} d={a.d} a={`hsl(${hue(a.t)} 50% 35%)`} b={`hsl(${hue(a.t) + 60} 50% 25%)`} />
-          {me && tab === 'articles' && <Link className="pc-edit" href={`/write/${a.id}`}>Edit</Link>}</div> }));
     } else { // followers | following
       mode = 'users';
       items = u[tab].map(x => ({ key: x.h, d: 0, x: x.name + ' ' + x.h, node: <UserCard u={x} /> }));
@@ -186,7 +172,7 @@ function ProfilePage({ h, tab, sub, u }) {
       ? <div className={mode === 'grid' ? 'match-grid' : mode === 'users' ? 'pf-users' : mode === 'activity' ? '' : 'pf-cards'}>
           {mode === 'activity' ? <ul className="pf-act">{items.map(i => <Fragment key={i.key}>{i.node}</Fragment>)}</ul> : items.map(i => <Fragment key={i.key}>{i.node}</Fragment>)}
         </div>
-      : <p className="empty">{q || f ? 'Nothing matches your search or filter.' : tab === 'activity' ? `${u.name} has no activity yet.` : tab === 'saved' ? 'You have not saved any articles yet. Use the Save button on an article.' : tab === 'articles' && me ? 'You have not written an article yet. Use "Write article" above.' : `${u.name} has nothing here yet.`}</p>;
+      : <p className="empty">{q || f ? 'Nothing matches your search or filter.' : tab === 'activity' ? `${u.name} has no activity yet.` : `${u.name} has nothing here yet.`}</p>;
   }
 
   const cover = u.banner ? undefined : { '--h': u.hue ?? hue(h) };
@@ -227,8 +213,6 @@ function ProfilePage({ h, tab, sub, u }) {
             <div className="pf-sep" role="separator" />
             <Link href={`/profile/${h}?tab=posts`} className={tab === 'posts' ? 'on' : ''}>Posts</Link>
             <Link href={`/profile/${h}?tab=comments`} className={tab === 'comments' ? 'on' : ''}>Comments</Link>
-            <Link href={`/profile/${h}?tab=articles`} className={tab === 'articles' ? 'on' : ''}>Articles</Link>
-            {me && <><div className="pf-sep" role="separator" /><Link href={`/profile/${h}?tab=saved`} className={`pf-saved${tab === 'saved' ? ' on' : ''}`}><span>Saved</span><em>{LOCK}Only you</em></Link></>}
           </nav>
           <section>
             {tab === 'liked' && (

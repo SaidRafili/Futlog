@@ -10,8 +10,6 @@ async function stats(matchId, meId) {
   const { rows } = await query(
     `SELECT (SELECT count(*)::int FROM user_matches WHERE match_id = $1 AND kind = 'watched') AS watched,
             (SELECT count(*)::int FROM user_matches WHERE match_id = $1 AND kind = 'liked')   AS liked,
-            (SELECT count(*)::int FROM comments WHERE target_type = 'match' AND target_id = $1) AS comments,
-            (SELECT count(*)::int FROM article_matches am JOIN articles a ON a.article_id = am.article_id WHERE am.match_id = $1 AND a.status = 'published') AS articles,
             (SELECT count(*)::int FROM posts WHERE match_id = $1) AS posts,
             (SELECT count(*)::int FROM reviews WHERE match_id = $1) AS reviews,
             (SELECT count(*)::int FROM match_ratings WHERE match_id = $1) AS ratings,
@@ -20,7 +18,7 @@ async function stats(matchId, meId) {
   return rows[0];
 }
 
-// GET /api/matches/:id   -> how many people watched / liked / commented / rated this match, the average rating and your own rating
+// GET /api/matches/:id   -> how many people watched / liked / rated this match, the average rating and your own rating
 export async function GET(_req, { params }) {
   const id = posInt((await params).id); if (!id) return fail(404, 'No such match');
   try { const me = await getSessionUser(); return json(await stats(id, me?.user_id ?? null)); } catch (err) { return dbError(err); }

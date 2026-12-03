@@ -164,7 +164,7 @@ function Settings({ handle }) {
         <section className="st-card" aria-labelledby="st-mail">
           <h2 id="st-mail">Notifications</h2>
           <div className="st-row">
-            <label className="st-lab" htmlFor="st-notify"><b>Email me about replies</b><small>Get a Gmail-style email when someone replies to your post or comment, or comments on your article or review.</small></label>
+            <label className="st-lab" htmlFor="st-notify"><b>Email me about replies</b><small>Get a Gmail-style email when someone replies to your post or comment, or comments on your review.</small></label>
             <input id="st-notify" type="checkbox" className="st-check" checked={form.notifyReplies} onChange={e => set('notifyReplies', e.target.checked)} />
           </div>
         </section>
