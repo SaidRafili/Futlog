@@ -2,7 +2,7 @@ import { after } from 'next/server';
 import { query } from '@/lib/db';
 import { notifyComment } from '@/lib/notify';
 import { getSessionUser } from '@/lib/auth';
-import { COMMENT_SELECT, MAX_COMMENT, TARGETS, bigId, commentOut, loadComment, requireUser, targetExists } from '@/lib/content';
+import { COMMENT_SELECT, MAX_COMMENT, TARGETS, bigId, commentOut, loadComment, loadComments, requireUser, targetExists } from '@/lib/content';
 import { dbError, fail, json, readBody } from '@/lib/users';
 import { parseSeed, pickRandom } from '@/lib/shuffle';
 
@@ -33,9 +33,7 @@ export async function GET(req) {
       return json({ comments: rows.map(r => commentOut(r, meId)) });
     }
     const id = bigId(sp.get('id')); if (!id) return fail(400, 'Need the id of the thing');
-    const order = { top: 'likes DESC, c.created_at DESC', old: 'c.created_at ASC' }[sp.get('sort')] || 'c.created_at DESC';
-    const { rows } = await query(`${COMMENT_SELECT} WHERE c.target_type = $2 AND c.target_id = $3 ORDER BY ${order} LIMIT 1000`, [meId, type, id]);
-    return json({ comments: rows.map(r => commentOut(r, meId)) });
+    return json({ comments: await loadComments(type, id, meId, sp.get('sort')) });
   } catch (err) { return dbError(err); }
 }
 

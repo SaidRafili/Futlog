@@ -133,6 +133,8 @@ export default function HomeView() {
     <div className="page" id="home">
       <div className="ad-space" aria-hidden="true" />
       <main className="content">
+        {/* the page's one <h1>: the site tagline (visually hidden, the logo above is the visible brand) */}
+        <h1 className="sr-only">Futlog: log, rate and revisit the football matches you watch</h1>
         {ready && <LeaguePills matches={d.matches} />}
 
         <section id="matches">

@@ -1,6 +1,6 @@
 'use client';
 import Link from 'next/link';
-import { useCallback, useEffect, useMemo, useState } from 'react';
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { useData } from './DataProvider';
 import { Avatar, Composer, LikeButton } from './ui';
 import { sendJSON } from '@/lib/profile';
@@ -9,20 +9,28 @@ import { profileHref, timeAgo } from '@/lib/util';
 
 // Comments for ANY thing: type = 'review' | 'post', id = that thing's id.
 // Saved in the `comments` table. Write, reply, edit and delete your own, like anyone's.
-export default function CommentSection({ type, id, placeholder = 'Add a comment', onCount, max = 1000 }) {
+// `initialComments` = the comments the server already read (anonymous view). The section then starts with them (so they are in the HTML
+// that search engines download) and only reloads when someone is signed in, to get the right "liked" / "mine" flags.
+// With server comments the first order is "Newest": a random order would differ between server and browser. "Mix" is still one click away.
+export default function CommentSection({ type, id, placeholder = 'Add a comment', onCount, max = 1000, initialComments }) {
   const { me, meReady } = useData();
-  const [list, setList] = useState(null), [error, setError] = useState(''), [sort, setSort] = useState('mix');   // 'mix' = random order, new on every reload
+  const [list, setList] = useState(initialComments ?? null), [error, setError] = useState(''), [sort, setSort] = useState(initialComments ? 'new' : 'mix');   // 'mix' = random order, new on every reload
   const [seed, setSeed] = useState(() => newSeed());
 
   const load = useCallback(async () => {
     try {
-      const res = await fetch(`/api/comments?type=${type}&id=${id}&sort=${sort === 'mix' ? 'new' : sort}`, { cache: 'no-store' });
+      const res = await fetch(`/api/comments?type=${type}&id=${id}&sort=new`, { cache: 'no-store' });
       const j = await res.json().catch(() => ({}));
       if (!res.ok) throw new Error(j.error || 'HTTP ' + res.status);
       setList(j.comments); setError('');
     } catch (e) { setError(e.message); setList(l => l || []); }
-  }, [type, id, sort]);
-  useEffect(() => { if (meReady) load(); }, [load, meReady, me?.handle]);   // reload when signing in/out so "liked" and "mine" are right
+  }, [type, id]);
+  const seen = useRef(false);
+  useEffect(() => {                                                          // reload when signing in/out so "liked" and "mine" are right
+    if (!meReady) return;
+    if (initialComments && !me && !seen.current) { seen.current = true; return; }   // anonymous visitor: what the server sent is already right
+    seen.current = true; load();
+  }, [load, meReady, me?.handle]);                                           // eslint-disable-line react-hooks/exhaustive-deps
   useEffect(() => {          // arriving from an e-mail link (#comment-123): scroll to that comment once the list is on screen
     if (!list || typeof location === 'undefined' || !/^#comment-\d+$/.test(location.hash)) return;
     const el = document.getElementById(location.hash.slice(1));
@@ -115,7 +123,7 @@ function CommentCard({ c, mode, setMode, onEdit, onDelete, canReply, small, max 
       <div className="c-head">
         <Avatar name={c.user.name} src={c.user.avatar} className="c-avatar" />
         <div><Link className="c-name" href={profileHref(c.user.handle)}>{c.user.name}</Link>
-          <div className="c-time">@{c.user.handle} · {timeAgo(c.at)}{c.editedAt ? ' · edited' : ''}</div></div>
+          <div className="c-time" suppressHydrationWarning>@{c.user.handle} · {timeAgo(c.at)}{c.editedAt ? ' · edited' : ''}</div></div>
       </div>
       {mode === 'edit' ? (
         <form className="c-editform" onSubmit={save}>

@@ -1,22 +1,12 @@
 import { query } from '@/lib/db';
 import { getSessionUser } from '@/lib/auth';
-import { posInt, requireUser } from '@/lib/content';
+import { matchStats, posInt, requireUser } from '@/lib/content';
 import { dbError, fail, json, readBody } from '@/lib/users';
 
 export const dynamic = 'force-dynamic';
 export const runtime = 'nodejs';
 
-async function stats(matchId, meId) {
-  const { rows } = await query(
-    `SELECT (SELECT count(*)::int FROM user_matches WHERE match_id = $1 AND kind = 'watched') AS watched,
-            (SELECT count(*)::int FROM user_matches WHERE match_id = $1 AND kind = 'liked')   AS liked,
-            (SELECT count(*)::int FROM posts WHERE match_id = $1) AS posts,
-            (SELECT count(*)::int FROM reviews WHERE match_id = $1) AS reviews,
-            (SELECT count(*)::int FROM match_ratings WHERE match_id = $1) AS ratings,
-            (SELECT round(avg(rating)::numeric, 2)::float FROM match_ratings WHERE match_id = $1) AS avg,
-            (SELECT rating FROM match_ratings WHERE match_id = $1 AND user_id = $2::bigint) AS mine`, [matchId, meId]);
-  return rows[0];
-}
+const stats = matchStats;
 
 // GET /api/matches/:id   -> how many people watched / liked / rated this match, the average rating and your own rating
 export async function GET(_req, { params }) {

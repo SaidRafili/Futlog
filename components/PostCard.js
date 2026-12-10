@@ -29,11 +29,13 @@ export function PostText({ text, mark }) {
     : <span key={i}>{hl(p.t, i)}</span>);
 }
 
+// `m` is either a match from the global data, or a "brief" made on the server (lib/data.js matchBrief) that carries its own teams, link and label,
+// so it can be drawn before the global data has loaded.
 export function FeedMatch({ m }) {
   const { T, label, mhref } = useData();
-  const h = T[m.h], a = T[m.a];
+  const h = m.th || T[m.h], a = m.ta || T[m.a];
   return (
-    <Link className="p-match" href={mhref(m)} style={{ '--a': h.c, '--b': a.c }} aria-label={label(m)}>
+    <Link className="p-match" href={m.href || mhref(m)} style={{ '--a': h.c, '--b': a.c }} aria-label={m.label || label(m)}>
       <span className="mini"><MiniBadge t={h} />{m.hs}–{m.as}<MiniBadge t={a} /></span>
       <span>{[m.comp, m.stage, m.season].filter(Boolean).join(' · ')}</span>
     </Link>
@@ -90,7 +92,7 @@ export default function PostCard({ p, m, isOpen, onToggle, onEdit, onDelete, onR
     <article className={compact ? (pic ? 'post compact has-img' : 'post compact') : 'post'} style={noReplies ? { '--hc': 'var(--accent-deep)', cursor: 'default' } : { '--hc': 'var(--accent-deep)' }} onClick={compact ? go : goAll}>
       <Link href={profileHref(p.user.handle)} style={{ display: 'contents' }}><Avatar name={p.user.name} src={p.user.avatar} className="p-av" /></Link>
       <div className="p-main">
-        <div className="p-top"><Link href={profileHref(p.user.handle)}>{p.user.name}</Link><small>@{p.user.handle}</small><Link className="p-time" href={href}><time dateTime={new Date(p.at).toISOString()}>{timeAgo(p.at)}{p.editedAt ? ' · edited' : ''}</time></Link></div>
+        <div className="p-top"><Link href={profileHref(p.user.handle)}>{p.user.name}</Link><small>@{p.user.handle}</small><Link className="p-time" href={href}><time dateTime={new Date(p.at).toISOString()} suppressHydrationWarning>{timeAgo(p.at)}{p.editedAt ? ' · edited' : ''}</time></Link></div>
         {editing ? (
           <form className="c-editform" onSubmit={save}>
             <textarea value={v} onChange={e => { setV(e.target.value); setErr(''); }} rows={3} aria-label="Edit your post" autoFocus />

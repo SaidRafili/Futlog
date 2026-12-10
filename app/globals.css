@@ -1568,3 +1568,14 @@ html .lg-wrap .lg-pill:hover,html .lg-wrap .lg-pill:focus-visible{background:#ff
 }
 .st-signout{display:none}
 @media (max-width:760px){.st-signout{display:block;margin:20px 0 8px}.st-signout .btn{width:100%;height:42px}}
+
+/* visually hidden but read by screen readers and search engines (used for page <h1>s whose visible heading is the page itself) */
+.sr-only{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0,0,0,0);clip-path:inset(50%);white-space:nowrap;border:0}
+.mp-reviews{margin-top:28px}
+.mp-reviews>h2{font-size:1.15rem;margin:0 0 12px}
+.mp-reviews ul{list-style:none;margin:0;padding:0;display:grid;gap:12px}
+.mp-reviews li{border:1px solid var(--line,rgba(127,127,127,.25));border-radius:12px;padding:14px 16px}
+.mp-reviews h3{margin:0 0 4px;font-size:1rem}
+.mp-reviews .rv-meta{color:var(--muted);font-size:.85rem;margin:0 0 8px}
+.mp-reviews .rv-meta b{color:var(--accent)}
+.mp-reviews .rv-body{margin:0;line-height:1.6;white-space:pre-line}

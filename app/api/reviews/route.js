@@ -1,30 +1,19 @@
 import { query } from '@/lib/db';
 import { getSessionUser } from '@/lib/auth';
-import { bigId, person, posInt, requireUser } from '@/lib/content';
+import { REVIEW_SELECT, bigId, loadReviews, posInt, requireUser, reviewOut } from '@/lib/content';
 import { dbError, fail, json, readBody } from '@/lib/users';
 
 export const dynamic = 'force-dynamic';
 export const runtime = 'nodejs';
 
-const SELECT = `
-  SELECT r.review_id, r.user_id, r.match_id, r.title, r.body, r.rating, r.created_at,
-         u.handle, u.display_name, u.avatar_url, u.updated_at AS u_updated,
-         (SELECT count(*)::int FROM likes l WHERE l.target_type = 'review' AND l.target_id = r.review_id) AS likes,
-         (SELECT count(*)::int FROM comments c WHERE c.target_type = 'review' AND c.target_id = r.review_id) AS comments,
-         EXISTS (SELECT 1 FROM likes l WHERE l.target_type = 'review' AND l.target_id = r.review_id AND l.user_id = $1::bigint) AS liked
-    FROM reviews r JOIN users u ON u.user_id = r.user_id`;
-const out = (r, meId) => ({
-  id: Number(r.review_id), matchId: r.match_id, title: r.title, body: r.body || '', rating: r.rating, at: r.created_at,
-  likes: r.likes, comments: r.comments, liked: r.liked, mine: meId != null && String(r.user_id) === String(meId), user: person(r),
-});
+const SELECT = REVIEW_SELECT, out = reviewOut;
 
 // GET /api/reviews?matchId=123   -> the reviews written for that match, newest first
 export async function GET(req) {
   const matchId = posInt(new URL(req.url).searchParams.get('matchId')); if (!matchId) return fail(400, 'Need matchId');
   try {
     const me = await getSessionUser(), meId = me?.user_id ?? null;
-    const { rows } = await query(`${SELECT} WHERE r.match_id = $2 ORDER BY r.created_at DESC LIMIT 200`, [meId, matchId]);
-    return json({ reviews: rows.map(r => out(r, meId)) });
+    return json({ reviews: await loadReviews(matchId, meId) });
   } catch (err) { return dbError(err); }
 }
 

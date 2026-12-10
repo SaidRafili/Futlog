@@ -16,8 +16,9 @@ const I = {
 
 // Twitter-style post box for the feed: avatar, auto-growing text, up to 4 pictures (pick, drag in or paste), emoji, optional match tag,
 // a character ring and a Post button. onPosted(post) gets the saved post (text and/or pictures are saved by POST /api/posts).
-export default function PostComposer({ onPosted, defaultTag = 0 }) {
-  const { me, matches, label, openAuth, byId } = useData();
+// defaultMatch = the tagged match as a self-contained object (server pages have it before the global data has loaded)
+export default function PostComposer({ onPosted, defaultTag = 0, defaultMatch }) {
+  const { me, matches = [], label, openAuth, byId } = useData();
   const [text, setText] = useState(''), [pics, setPics] = useState([]), [tag, setTag] = useState(defaultTag);
   const [tagOpen, setTagOpen] = useState(false), [emojiOpen, setEmojiOpen] = useState(false), [altFor, setAltFor] = useState(-1);
   const [busy, setBusy] = useState(false), [working, setWorking] = useState(0), [err, setErr] = useState(''), [drag, setDrag] = useState(false);
@@ -79,7 +80,7 @@ export default function PostComposer({ onPosted, defaultTag = 0 }) {
 
   // character ring (r = 9): fills up as you type, turns amber near the limit and red over it
   const C = 2 * Math.PI * 9, used = Math.min(text.length / MAX, 1), warn = left <= 20;
-  const tagged = tag ? byId(tag) : null;
+  const tagged = tag ? (defaultMatch && defaultMatch.id === tag ? defaultMatch : byId?.(tag)) || null : null;
 
   return (
     <form className={`cmp${drag ? ' drag' : ''}`} onSubmit={submit}
@@ -115,7 +116,7 @@ export default function PostComposer({ onPosted, defaultTag = 0 }) {
         )}
 
         {tagged && !tagOpen && (
-          <div className="cmp-chip"><span>⚽ {label(tagged)}</span><button type="button" onClick={() => setTag(0)} aria-label="Remove match tag">✕</button></div>
+          <div className="cmp-chip"><span>⚽ {tagged.label || label(tagged)}</span><button type="button" onClick={() => setTag(0)} aria-label="Remove match tag">✕</button></div>
         )}
         {tagOpen && (
           <select className="cmp-tag" value={tag} onChange={e => { setTag(+e.target.value); setTagOpen(false); }} aria-label="Tag a match" autoFocus onBlur={() => setTagOpen(false)}>
