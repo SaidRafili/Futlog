@@ -12,6 +12,9 @@ export const metadata = {
   metadataBase: siteUrl(),          // makes every relative og:image / canonical link absolute
   title: 'Futlog',
   description: DESC,
+  // every page names its own address as the official one ("./" = this page's path, without ?query), so www / http / ?tab= copies are not
+  // treated as duplicates. Post and match pages set their own canonical (lib/meta.js), which replaces this one.
+  alternates: { canonical: './' },
   // site-wide defaults; each page's generateMetadata (lib/meta.js) overrides them with its own title, text and picture
   openGraph: { siteName: 'Futlog', type: 'website', title: 'Futlog', description: DESC, images: [{ url: '/og', width: 1200, height: 630, alt: 'Futlog' }] },
   twitter: { card: 'summary_large_image', title: 'Futlog', description: DESC, images: ['/og'] },
