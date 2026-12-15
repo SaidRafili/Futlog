@@ -17,7 +17,7 @@ export async function GET(req) {
   try {
     const me = await getSessionUser(), meId = me?.user_id ?? null;
     const where = [], args = [meId];
-    if (sp.get('matchId')) { const m = posInt(sp.get('matchId')); if (!m) return fail(400, 'Bad matchId'); args.push(m); where.push(`p.match_id = $${args.length}`); }
+    if (sp.get('matchId')) { const m = posInt(sp.get('matchId')); if (!m) return fail(400, 'Yanlış matchId'); args.push(m); where.push(`p.match_id = $${args.length}`); }
     if (sp.get('handle')) { const h = cleanHandle(sp.get('handle')); if (!h) return json({ posts: [] }); args.push(h); where.push(`u.handle = $${args.length}`); }
     if (sp.get('exclude')) { const x = bigId(sp.get('exclude')); if (x) { args.push(x); where.push(`p.post_id <> $${args.length}`); } }   // e.g. the post you are reading
     if (tab === 'following') {
@@ -38,14 +38,14 @@ export async function GET(req) {
 
 // POST /api/posts   body { body, matchId?, images?: [{ data, w, h, alt }] }   -> a new feed post (text, pictures, or both)
 export async function POST(req) {
-  const g = await requireUser(req, 'Sign in to post'); if (g.res) return g.res;
-  const b = await readBody(req); if (!b) return fail(400, 'Send a JSON body');
+  const g = await requireUser(req, 'Paylaşım etmək üçün daxil olun'); if (g.res) return g.res;
+  const b = await readBody(req); if (!b) return fail(400, 'JSON məzmunu göndərin');
   const text = String(b.body ?? '').trim();
-  if (text.length > MAX_POST) return fail(400, `Posts are limited to ${MAX_POST} characters`);
+  if (text.length > MAX_POST) return fail(400, `Paylaşımlar ${MAX_POST} simvolla məhdudlaşır`);
   const pics = checkPostImages(b.images); if (pics.error) return fail(400, pics.error);
-  if (!text && !pics.images.length) return fail(400, 'Write something or add a picture first');
+  if (!text && !pics.images.length) return fail(400, 'Əvvəlcə nəsə yazın və ya şəkil əlavə edin');
   const matchId = b.matchId ? posInt(b.matchId) : null;
-  if (b.matchId && !matchId) return fail(400, 'Bad matchId');
+  if (b.matchId && !matchId) return fail(400, 'Yanlış matchId');
   try {
     const id = await withTx(async db => {
       const { rows } = await db.query('INSERT INTO posts (user_id, body, match_id) VALUES ($1, $2, $3) RETURNING post_id', [g.me.user_id, text, matchId]);

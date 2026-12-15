@@ -2,7 +2,7 @@ export default function manifest() {
   return {
     name: 'Futlog',
     short_name: 'Futlog',
-    description: 'Log, rate and revisit the football matches you watch.',
+    description: 'İzlədiyiniz futbol matçlarını qeyd edin, qiymətləndirin və yenidən xatırlayın.',
     start_url: '/',
     display: 'standalone',
     background_color: '#0b0b19',

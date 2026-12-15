@@ -1,7 +1,7 @@
 import { Suspense } from 'react';
 import MatchesView from '@/components/views/MatchesView';
 
-export const metadata = { title: 'Matches · Futlog' };
+export const metadata = { title: 'Matçlar · Futlog' };
 
 // useSearchParams (the filters) needs a Suspense boundary
 export default function Page() {

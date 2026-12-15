@@ -49,8 +49,8 @@ export default function PostCard({ p, m, isOpen, onToggle, onEdit, onDelete, onR
   const save = async e => {
     e.preventDefault();
     const t = v.trim();
-    if (!t && !p.images.length) { setErr('A post cannot be empty'); return; }
-    if (t.length > MAX_POST) { setErr(`Posts are limited to ${MAX_POST} characters`); return; }
+    if (!t && !p.images.length) { setErr('Paylaşım boş ola bilməz'); return; }
+    if (t.length > MAX_POST) { setErr(`Paylaşımlar ${MAX_POST} simvolla məhdudlaşır`); return; }
     if (t === p.body) { setEditing(false); return; }
     try { await onEdit(p, t); setEditing(false); setErr(''); } catch (x) { setErr(x.message); }
   };
@@ -67,7 +67,7 @@ export default function PostCard({ p, m, isOpen, onToggle, onEdit, onDelete, onR
     return (
       <article className={im ? 'pin has-img' : 'pin'} onClick={go2}>
         {im ? (
-          <Link className="pin-img" href={href} style={ratio ? { aspectRatio: ratio } : undefined} aria-label="Open post">
+          <Link className="pin-img" href={href} style={ratio ? { aspectRatio: ratio } : undefined} aria-label="Paylaşımı aç">
             <img src={im.url} alt={im.alt || ''} loading="lazy" decoding="async" />
             {p.images.length > 1 ? <span>+{p.images.length - 1}</span> : null}
           </Link>
@@ -79,9 +79,9 @@ export default function PostCard({ p, m, isOpen, onToggle, onEdit, onDelete, onR
             <Link className="pin-by" href={profileHref(p.user.handle)}><Avatar name={p.user.name} src={p.user.avatar} className="pin-av" /><span>{p.user.name}</span></Link>
             <div className="p-acts">
               <LikeButton type="post" id={p.id} count={p.likes} liked={p.liked}>
-                {({ on, n, toggle }) => <button className={on ? 'on' : ''} aria-pressed={on} onClick={toggle} aria-label={on ? 'Remove like' : 'Like'}>{ICO.heart}{n}</button>}
+                {({ on, n, toggle }) => <button className={on ? 'on' : ''} aria-pressed={on} onClick={toggle} aria-label={on ? 'Bəyənməni ləğv et' : 'Bəyən'}>{ICO.heart}{n}</button>}
               </LikeButton>
-              <Link className="p-replies" href={href} aria-label="Replies">{ICO.chat}{p.replies}</Link>
+              <Link className="p-replies" href={href} aria-label="Cavablar">{ICO.chat}{p.replies}</Link>
             </div>
           </div>
         </div>
@@ -92,11 +92,11 @@ export default function PostCard({ p, m, isOpen, onToggle, onEdit, onDelete, onR
     <article className={compact ? (pic ? 'post compact has-img' : 'post compact') : 'post'} style={noReplies ? { '--hc': 'var(--accent-deep)', cursor: 'default' } : { '--hc': 'var(--accent-deep)' }} onClick={compact ? go : goAll}>
       <Link href={profileHref(p.user.handle)} style={{ display: 'contents' }}><Avatar name={p.user.name} src={p.user.avatar} className="p-av" /></Link>
       <div className="p-main">
-        <div className="p-top"><Link href={profileHref(p.user.handle)}>{p.user.name}</Link><small>@{p.user.handle}</small><Link className="p-time" href={href}><time dateTime={new Date(p.at).toISOString()} suppressHydrationWarning>{timeAgo(p.at)}{p.editedAt ? ' · edited' : ''}</time></Link></div>
+        <div className="p-top"><Link href={profileHref(p.user.handle)}>{p.user.name}</Link><small>@{p.user.handle}</small><Link className="p-time" href={href}><time dateTime={new Date(p.at).toISOString()} suppressHydrationWarning>{timeAgo(p.at)}{p.editedAt ? ' · redaktə edilib' : ''}</time></Link></div>
         {editing ? (
           <form className="c-editform" onSubmit={save}>
-            <textarea value={v} onChange={e => { setV(e.target.value); setErr(''); }} rows={3} aria-label="Edit your post" autoFocus />
-            <div className="c-acts"><button type="submit" className="btn primary sm">Save</button><button type="button" className="btn ghost sm" onClick={() => { setV(p.body); setEditing(false); setErr(''); }}>Cancel</button><small className={v.length > 280 ? 'over' : ''}>{280 - v.length}</small></div>
+            <textarea value={v} onChange={e => { setV(e.target.value); setErr(''); }} rows={3} aria-label="Paylaşımınızı redaktə edin" autoFocus />
+            <div className="c-acts"><button type="submit" className="btn primary sm">Saxla</button><button type="button" className="btn ghost sm" onClick={() => { setV(p.body); setEditing(false); setErr(''); }}>Ləğv et</button><small className={v.length > 280 ? 'over' : ''}>{280 - v.length}</small></div>
           </form>
         ) : p.body ? <p className="p-text"><PostText text={p.body} mark={mark} /></p> : null}
         {err && <p className="st-err" role="alert">{err}</p>}
@@ -104,16 +104,16 @@ export default function PostCard({ p, m, isOpen, onToggle, onEdit, onDelete, onR
         {m ? <FeedMatch m={m} /> : null}
         <div className="p-acts">
           <LikeButton type="post" id={p.id} count={p.likes} liked={p.liked}>
-            {({ on, n, toggle }) => <button className={on ? 'on' : ''} aria-pressed={on} onClick={toggle} aria-label={on ? 'Remove like' : 'Like'}>{ICO.heart}{n}</button>}
+            {({ on, n, toggle }) => <button className={on ? 'on' : ''} aria-pressed={on} onClick={toggle} aria-label={on ? 'Bəyənməni ləğv et' : 'Bəyən'}>{ICO.heart}{n}</button>}
           </LikeButton>
           {compact
-            ? <Link className="p-replies" href={href} aria-label="Replies">{ICO.chat}{p.replies}</Link>
-            : <button className={isOpen ? 'on' : ''} onClick={onToggle} aria-expanded={isOpen} aria-label="Replies">{ICO.chat}{p.replies}</button>}
+            ? <Link className="p-replies" href={href} aria-label="Cavablar">{ICO.chat}{p.replies}</Link>
+            : <button className={isOpen ? 'on' : ''} onClick={onToggle} aria-expanded={isOpen} aria-label="Cavablar">{ICO.chat}{p.replies}</button>}
           <ShareButton icon={ICO.link} href={href} />
-          {p.mine && !editing && onEdit && <button onClick={() => setEditing(true)}>Edit</button>}
-          {p.mine && onDelete && (confirm ? <><button onClick={del} style={{ color: '#ff8b94' }}>Delete?</button><button onClick={() => setConfirm(false)}>No</button></> : <button onClick={() => setConfirm(true)}>Delete</button>)}
+          {p.mine && !editing && onEdit && <button onClick={() => setEditing(true)}>Redaktə et</button>}
+          {p.mine && onDelete && (confirm ? <><button onClick={del} style={{ color: '#ff8b94' }}>Silinsin?</button><button onClick={() => setConfirm(false)}>Xeyr</button></> : <button onClick={() => setConfirm(true)}>Sil</button>)}
         </div>
-        {isOpen && !noReplies && <div className="replies"><CommentSection type="post" id={p.id} placeholder="Write a reply" max={280} onCount={onReplies} /></div>}
+        {isOpen && !noReplies && <div className="replies"><CommentSection type="post" id={p.id} placeholder="Cavab yaz" max={280} onCount={onReplies} /></div>}
       </div>
     </article>
   );

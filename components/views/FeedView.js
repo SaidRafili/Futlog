@@ -57,41 +57,41 @@ function FeedPage() {
     <main id="feedPage">
       <div className="fd-wrap">
         <section>
-          <div className="fd-head"><h1>Feed</h1>
+          <div className="fd-head"><h1>Lent</h1>
             <div className="fd-tabs" role="tablist">
-              {[['mix', 'Mix'], ['latest', 'Latest'], ['top', 'Top'], ['following', 'Following']].map(([v, l]) => (
+              {[['mix', 'Qarışıq'], ['latest', 'Ən son'], ['top', 'Ən yaxşı'], ['following', 'İzlənilənlər']].map(([v, l]) => (
                 <button key={v} role="tab" aria-selected={tab === v} onClick={() => setTab(v)}>{l}</button>
               ))}
-              {tab === 'mix' && <button className="fd-shuffle" onClick={() => setSeed(newSeed())} title="Show a new random mix">Shuffle</button>}
+              {tab === 'mix' && <button className="fd-shuffle" onClick={() => setSeed(newSeed())} title="Yeni təsadüfi qarışıq göstər">Qarışdır</button>}
             </div>
           </div>
           <PostComposer onPosted={posted} />
           <div className="fd-filter" hidden={!fm}>
-            {fm && byId(fm) ? <>Showing posts about <b>{label(byId(fm))}</b><button onClick={() => setFm(0)}>Clear</button></> : null}
+            {fm && byId(fm) ? <><b>{label(byId(fm))}</b> haqqında paylaşımlar göstərilir<button onClick={() => setFm(0)}>Təmizlə</button></> : null}
           </div>
-          {error && <p className="pf-note" role="alert">Could not load the feed: {error}</p>}
+          {error && <p className="pf-note" role="alert">Lenti yükləmək mümkün olmadı: {error}</p>}
           <div>
-            {posts === null ? <p className="empty">Loading…</p> : list.length ? list.map(p => (
+            {posts === null ? <p className="empty">Yüklənir…</p> : list.length ? list.map(p => (
               <PostCard key={p.id} p={p} m={p.matchId ? byId(p.matchId) : null} isOpen={open.has(p.id)} onToggle={() => toggle(p.id)} onEdit={edit} onDelete={remove}
                 onReplies={n => setPosts(l => l.map(x => x.id === p.id ? { ...x, replies: n } : x))} />
-            )) : <p className="empty">{tab === 'following' ? (me ? 'Follow some people and their posts will show up here.' : 'Sign in and follow some people to fill this tab.') : 'No posts yet. Be the first.'}</p>}
+            )) : <p className="empty">{tab === 'following' ? (me ? 'Bir neçə nəfəri izləyin, onların paylaşımları burada görünəcək.' : 'Bu bölməni doldurmaq üçün daxil olun və bir neçə nəfəri izləyin.') : 'Hələ paylaşım yoxdur. İlk siz olun.'}</p>}
           </div>
         </section>
         <aside className="fd-side">
-          <div className="fd-box fd-trend"><h2>Trending hashtags</h2>
+          <div className="fd-box fd-trend"><h2>Trend heştaqlar</h2>
             {tags.length ? tags.map(([t, n]) => (
               <Link key={t} className="hm" href={`/search?${new URLSearchParams({ q: '#' + t, type: 'posts' })}`}>#{t}<span>{n}</span></Link>
-            )) : <span style={{ color: 'var(--muted)' }}>Add a #hashtag to a post and it shows up here.</span>}
+            )) : <span style={{ color: 'var(--muted)' }}>Paylaşıma #heştaq əlavə edin, burada görünəcək.</span>}
           </div>
-          <div className={`fd-box fd-hot${hot.length ? '' : ' none'}`}><h2>Hot matches</h2>
+          <div className={`fd-box fd-hot${hot.length ? '' : ' none'}`}><h2>Qaynar matçlar</h2>
             {hot.length ? hot.map(m => (
               <button key={m.id} className={`hm ${fm === m.id ? 'on' : ''}`} onClick={() => setFm(fm === m.id ? 0 : m.id)}>{label(m)}<span>{cnt[m.id]}</span></button>
-            )) : <span style={{ color: 'var(--muted)' }}>Tag a match in a post and it shows up here.</span>}
+            )) : <span style={{ color: 'var(--muted)' }}>Paylaşımda matçı işarələyin, burada görünəcək.</span>}
           </div>
-          <div className="fd-box fd-who"><h2>Who to follow</h2>
+          <div className="fd-box fd-who"><h2>Kimləri izləməli</h2>
             {sug.filter(x => !following.has(x.handle)).length
               ? sug.filter(x => !following.has(x.handle)).map(x => <UserCard key={x.handle} u={{ h: x.handle, name: x.name, avatar: x.avatar }} />)
-              : <span style={{ color: 'var(--muted)' }}>No one else to follow yet.</span>}
+              : <span style={{ color: 'var(--muted)' }}>İzləmək üçün başqa kimsə yoxdur.</span>}
           </div>
         </aside>
       </div>

@@ -12,12 +12,12 @@ import { MAX_NOTE, WEEK_OFFSET_HOURS, WEEK_ZONE, outcomeOf, prevWeekStart, weekE
 const PAGE = 30;
 const range = (a, b) => {            // "23 – 29 Nov" (b is exclusive, so show the day before)
   const sh = WEEK_OFFSET_HOURS * 3600000;                         // show the dates as they are in the week zone
-  const f = (t, o) => new Date(t + sh).toLocaleDateString('en-GB', { timeZone: 'UTC', ...o });
+  const f = (t, o) => new Date(t + sh).toLocaleDateString('az-AZ', { timeZone: 'UTC', ...o });
   const last = b - 86400000;
   return `${f(a, { day: 'numeric' })} – ${f(last, { day: 'numeric', month: 'short' })}`;
 };
-const dayLabel = ts => new Date(ts).toLocaleDateString('en-GB', { weekday: 'short', day: 'numeric', month: 'short' });
-const clock = ts => new Date(ts).toLocaleTimeString('en-GB', { hour: '2-digit', minute: '2-digit' });
+const dayLabel = ts => new Date(ts).toLocaleDateString('az-AZ', { weekday: 'short', day: 'numeric', month: 'short' });
+const clock = ts => new Date(ts).toLocaleTimeString('az-AZ', { hour: '2-digit', minute: '2-digit', hour12: false });
 
 export default function PredictionsView() {
   const d = useData();
@@ -59,7 +59,7 @@ function PredictionsPage() {
   const list = [...upcoming, ...closed], visible = list.slice(0, limit);
 
   const save = async (g, body) => {                 // throws on failure; the row shows the message
-    if (!me) { openAuth('signin'); throw new Error('Sign in to make a prediction'); }
+    if (!me) { openAuth('signin'); throw new Error('Proqnoz vermək üçün daxil olun'); }
     if (body.withdraw) {
       await sendJSON('/api/predictions', 'DELETE', { matchId: g.id });
       setMine(m => { const { [g.id]: _gone, ...rest } = m; return rest; });
@@ -77,38 +77,38 @@ function PredictionsPage() {
     <main id="predictionsPage">
       <div className="pr-wrap">
         <aside className="pr-side">
-          <Board title="This week" sub={`${range(ws, we)} · ${api?.played ?? 0} game${api?.played === 1 ? '' : 's'} played`} rows={api?.live} defaultOpen
-            empty="No points yet. The board fills in as this week’s games finish." live />
-          <Board title="Last week’s winners" sub={range(prevWeekStart(now), ws)} rows={api?.leaders}
-            empty="No winners yet. The board is filled once a full week of predictions has been played." />
-          <Link className="pr-allstats" href="/predictions/stats">Full prediction statistics <span aria-hidden="true">→</span></Link>
-          <p className="pr-fine">The board resets every Monday at 00:00 {WEEK_ZONE}.</p>
+          <Board title="Bu həftə" sub={`${range(ws, we)} · ${api?.played ?? 0} oyun keçirilib`} rows={api?.live} defaultOpen
+            empty="Hələ xal yoxdur. Bu həftənin oyunları bitdikcə cədvəl dolacaq." live />
+          <Board title="Keçən həftənin qalibləri" sub={range(prevWeekStart(now), ws)} rows={api?.leaders}
+            empty="Hələ qalib yoxdur. Cədvəl bir tam həftənin proqnozları oynanıldıqdan sonra dolur." />
+          <Link className="pr-allstats" href="/predictions/stats">Tam proqnoz statistikası <span aria-hidden="true">→</span></Link>
+          <p className="pr-fine">Cədvəl hər bazar ertəsi saat 00:00-da ({WEEK_ZONE}) sıfırlanır.</p>
         </aside>
 
         <section className="pr-main">
           <PredictionTabs />
           <div className="pr-head">
-            <div><h1>Predictions</h1><p>Week of {range(ws, we)}</p></div>
+            <div><h1>Proqnozlar</h1><p>Həftə: {range(ws, we)}</p></div>
             {leagues.length > 1 && (
-              <select aria-label="Competition" value={league} onChange={e => { setLeague(+e.target.value); setLimit(PAGE); }}>
-                <option value={0}>All competitions</option>
+              <select aria-label="Turnir" value={league} onChange={e => { setLeague(+e.target.value); setLimit(PAGE); }}>
+                <option value={0}>Bütün turnirlər</option>
                 {leagues.map(id => <option key={id} value={id}>{leagueName(id)}</option>)}
               </select>
             )}
           </div>
-          <p className="pr-how">Pick the winner, or a draw, before kick-off. You can change or withdraw your pick (click it again) until the game starts, and add a few words if you want to explain it.</p>
-          {error && <p className="pf-note" role="alert">Could not load predictions: {error}</p>}
+          <p className="pr-how">Oyun başlamazdan əvvəl qalibi və ya heç-heçəni seçin. Oyun başlayana qədər seçiminizi dəyişə və ya geri götürə (yenidən klikləyin) bilərsiniz, istəsəniz izah üçün bir neçə söz də əlavə edin.</p>
+          {error && <p className="pf-note" role="alert">Proqnozları yükləmək mümkün olmadı: {error}</p>}
 
-          {!list.length ? <p className="empty">{games.length ? 'No games in this competition this week.' : 'No games are scheduled for this week yet. Check back soon.'}</p> : visible.map(g => {
+          {!list.length ? <p className="empty">{games.length ? 'Bu həftə bu turnirdə oyun yoxdur.' : 'Bu həftə üçün hələ oyun planlaşdırılmayıb. Tezliklə yenidən baxın.'}</p> : visible.map(g => {
             const out = [];
             const day = dayLabel(g.ts), c = !isOpen(g);
-            if (c && !lastClosed) out.push(<h2 key="closed" className="pr-day">Started or finished this week</h2>);
+            if (c && !lastClosed) out.push(<h2 key="closed" className="pr-day">Bu həftə başlayıb və ya bitib</h2>);
             else if (!c && day !== lastDay) out.push(<h2 key={'d' + day} className="pr-day">{day}</h2>);
             lastClosed = c; if (!c) lastDay = day;
             out.push(<Row key={g.id} g={g} closed={c} mine={mine[g.id]} split={api?.split[g.id]} onSave={body => save(g, body)} />);
             return out;
           })}
-          {list.length > limit && <button className="pr-more-btn" onClick={() => setLimit(n => n + PAGE)}>Show {Math.min(PAGE, list.length - limit)} more games</button>}
+          {list.length > limit && <button className="pr-more-btn" onClick={() => setLimit(n => n + PAGE)}>Daha {Math.min(PAGE, list.length - limit)} oyun göstər</button>}
         </section>
       </div>
     </main>
@@ -120,10 +120,10 @@ function Board({ title, sub, rows, empty, defaultOpen = false, live = false }) {
   return (
     <details className="pr-box pr-board" open={defaultOpen}>
       <summary>
-        <span className="pr-sum"><h2>{title}{live && <i className="pr-live" aria-label="Updating live">Live</i>}</h2><small>{sub}</small></span>
+        <span className="pr-sum"><h2>{title}{live && <i className="pr-live" aria-label="Canlı yenilənir">Canlı</i>}</h2><small>{sub}</small></span>
         <svg className="pr-caret" width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="3" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M5 9l7 7 7-7" /></svg>
       </summary>
-      {rows === undefined ? <p className="pr-none">Loading…</p> : rows.length ? (
+      {rows === undefined ? <p className="pr-none">Yüklənir…</p> : rows.length ? (
         <ol className="pr-leaders">
           {rows.map(l => (
             <li key={l.handle}>
@@ -165,7 +165,7 @@ function Row({ g, closed, mine, split, onSave }) {
 
   const total = split ? split.home + split.draw + split.away : 0;
   const pct = k => total ? Math.round(split[k] / total * 100) : 0;
-  const opts = [['home', home.short, home.n], ['draw', 'Draw', 'Draw'], ['away', away.short, away.n]];
+  const opts = [['home', home.short, home.n], ['draw', 'Heç-heçə', 'Heç-heçə'], ['away', away.short, away.n]];
   const showSplit = total > 0 && (mine?.pick || closed);
 
   return (
@@ -175,27 +175,27 @@ function Row({ g, closed, mine, split, onSave }) {
           <span className="pr-vs" aria-hidden="true"><Team t={home} /><b>vs</b><Team t={away} /></span>
           <span className="pr-names">
             <b>{home.short} <em>v</em> {away.short}</b>
-            <small>{leagueName(g.leagueId)} · {done ? <>Final {g.hs}–{g.as}</> : closed ? 'In play' : clock(g.ts)}</small>
+            <small>{leagueName(g.leagueId)} · {done ? <>Yekun {g.hs}–{g.as}</> : closed ? 'Oyun gedir' : clock(g.ts)}</small>
           </span>
         </div>
-        <div className="pr-picks" role="radiogroup" aria-label={`Your prediction for ${home.n} against ${away.n}`}>
+        <div className="pr-picks" role="radiogroup" aria-label={`${home.n} – ${away.n} oyunu üçün proqnozunuz`}>
           {opts.map(([v, label, full]) => {
             const on = mine?.pick === v;
             return (
-              <button key={v} role="radio" aria-checked={on} disabled={closed} title={on && !closed ? `${full} (click again to withdraw)` : full}
+              <button key={v} role="radio" aria-checked={on} disabled={closed} title={on && !closed ? `${full} (geri götürmək üçün yenidən klikləyin)` : full}
                 className={`pr-pick${on ? ' on' : ''}${done && result === v ? ' won' : ''}${done && on && result !== v ? ' lost' : ''}`} onClick={() => pick(v)}>
                 {label}
               </button>
             );
           })}
         </div>
-        <button className="pr-chev" aria-expanded={open} aria-label={open ? 'Hide written prediction' : 'Write a prediction'} onClick={() => setOpen(o => !o)}>
+        <button className="pr-chev" aria-expanded={open} aria-label={open ? 'Yazılı proqnozu gizlət' : 'Proqnoz yaz'} onClick={() => setOpen(o => !o)}>
           <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="3" strokeLinecap="round" strokeLinejoin="round"><path d="M5 9l7 7 7-7" /></svg>
         </button>
       </div>
 
       {showSplit && (
-        <div className="pr-split" title={`${home.short} ${pct('home')}% · Draw ${pct('draw')}% · ${away.short} ${pct('away')}% (${total} prediction${total === 1 ? '' : 's'})`}>
+        <div className="pr-split" title={`${home.short} ${pct('home')}% · Heç-heçə ${pct('draw')}% · ${away.short} ${pct('away')}% (${total} proqnoz)`}>
           <i style={{ flexGrow: split.home }} /><i style={{ flexGrow: split.draw }} /><i style={{ flexGrow: split.away }} />
         </div>
       )}
@@ -203,13 +203,13 @@ function Row({ g, closed, mine, split, onSave }) {
 
       {open && (
         <form className="pr-note" onSubmit={saveNote}>
-          <label htmlFor={`n${g.id}`}>Your written prediction <span>(optional)</span></label>
+          <label htmlFor={`n${g.id}`}>Yazılı proqnozunuz <span>(istəyə bağlı)</span></label>
           <textarea id={`n${g.id}`} value={text} maxLength={MAX_NOTE} rows={3} disabled={closed || !mine?.pick}
-            placeholder={closed ? 'Predictions are closed for this game.' : mine?.pick ? 'Why do you think so? A scoreline, a key player, a hunch…' : 'Pick an outcome first.'}
+            placeholder={closed ? 'Bu oyun üçün proqnozlar bağlanıb.' : mine?.pick ? 'Niyə belə düşünürsünüz? Hesab, əsas oyunçu, intuisiya…' : 'Əvvəlcə nəticəni seçin.'}
             onChange={e => { setText(e.target.value); setSaved(false); }} />
           <div className="pr-note-foot">
-            <small>{saved ? 'Saved' : `${text.length}/${MAX_NOTE}`}</small>
-            <button type="submit" disabled={closed || !mine?.pick || busy || text.trim() === (mine?.note || '')}>Save</button>
+            <small>{saved ? 'Saxlanıldı' : `${text.length}/${MAX_NOTE}`}</small>
+            <button type="submit" disabled={closed || !mine?.pick || busy || text.trim() === (mine?.note || '')}>Saxla</button>
           </div>
         </form>
       )}

@@ -7,7 +7,7 @@ import AuthModal from '@/components/AuthModal';
 import { Analytics } from '@vercel/analytics/next';
 import { siteUrl } from '@/lib/siteurl';
 
-const DESC = 'Log, rate and revisit the football matches you watch.';
+const DESC = 'İzlədiyiniz futbol matçlarını qeyd edin, qiymətləndirin və yenidən xatırlayın.';
 export const metadata = {
   metadataBase: siteUrl(),          // makes every relative og:image / canonical link absolute
   title: 'Futlog',
@@ -26,7 +26,7 @@ export const viewport = { width: 'device-width', initialScale: 1, viewportFit: '
 
 export default function RootLayout({ children }) {
   return (
-  <html lang="en" data-theme="light" suppressHydrationWarning>
+  <html lang="az" data-theme="light" suppressHydrationWarning>
     <head>
       {/* sets the saved colour theme (light unless the visitor chose dark) before the first paint, so the page never flashes the wrong one */}
       <script dangerouslySetInnerHTML={{ __html: `try{var t=localStorage.getItem('futlog-theme');if(t!=='light'&&t!=='dark')t='light';document.documentElement.setAttribute('data-theme',t);if(t==='dark'){var m=document.querySelector('meta[name=theme-color]');if(m)m.setAttribute('content','#0b0b19')}}catch(e){}` }} />

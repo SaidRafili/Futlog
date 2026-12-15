@@ -13,12 +13,12 @@ const LIMIT = 200;
 // The `liked` / `likes` fields in the answer are from the point of view of the person asking.
 export async function GET(req, { params }) {
   const handle = cleanHandle((await params).handle);
-  if (!handle) return fail(404, 'No such user');
+  if (!handle) return fail(404, 'Belə istifadəçi yoxdur');
   const type = new URL(req.url).searchParams.get('type');
-  if (!['post', 'comment'].includes(type)) return fail(400, 'type must be post or comment');
+  if (!['post', 'comment'].includes(type)) return fail(400, 'type post və ya comment olmalıdır');
   try {
     const u = await findUser(handle);
-    if (!u) return fail(404, 'No such user');
+    if (!u) return fail(404, 'Belə istifadəçi yoxdur');
     const me = await getSessionUser(), meId = me?.user_id ?? null;
     // $1 = the viewer (used by the *_SELECT queries), $2 = the user whose likes are listed
     const mine = id => `JOIN likes lk ON lk.target_type = '${type}' AND lk.target_id = ${id} AND lk.user_id = $2::bigint`;

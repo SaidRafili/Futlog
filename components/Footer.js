@@ -14,25 +14,25 @@ export default function Footer() {
       <div className="ft-in">
         <div className="ft-brand">
           <Link className="logo" href="/">Futlog</Link>
-          <p>Log, rate and talk about the football matches you watch.</p>
-          <div className="ft-theme"><small>Appearance</small><ThemeToggle /></div>
+          <p>İzlədiyiniz futbol matçlarını qeyd edin, qiymətləndirin və müzakirə edin.</p>
+          <div className="ft-theme"><small>Görünüş</small><ThemeToggle /></div>
         </div>
-        <nav className="ft-col" aria-label="Footer navigation">
-          <h2>Explore</h2>
-          <Link href="/#matches">Matches</Link><Link href="/feed">Feed</Link><Link href="/predictions">Predictions</Link><Link href="/feed">Write a post</Link><Link href="/settings">Profile &amp; settings</Link>
+        <nav className="ft-col" aria-label="Alt naviqasiya">
+          <h2>Kəşf et</h2>
+          <Link href="/#matches">Matçlar</Link><Link href="/feed">Lent</Link><Link href="/predictions">Proqnozlar</Link><Link href="/feed">Paylaşım yaz</Link><Link href="/settings">Profil və ayarlar</Link>
         </nav>
-        <nav className="ft-col" aria-label="Footer info links">
+        <nav className="ft-col" aria-label="Alt məlumat keçidləri">
           <h2>Futlog</h2>
-          <Link href="/info">About</Link><Link href="/info#faq">FAQ</Link><Link href="/info#contact">Contact</Link><Link href="/info#copyright">Copyright</Link><Link href="/info#privacy">Privacy</Link>
+          <Link href="/info">Haqqında</Link><Link href="/info#faq">Tez-tez verilən suallar</Link><Link href="/info#contact">Əlaqə</Link><Link href="/info#copyright">Müəllif hüququ</Link><Link href="/info#privacy">Məxfilik</Link>
         </nav>
         <div className="ft-col">
-          <h2>Follow us</h2>
+          <h2>Bizi izləyin</h2>
           {social.map(([name, href]) => (
             <a key={name} href={href} target="_blank" rel="noopener noreferrer">{name} ↗</a>
           ))}
         </div>
       </div>
-      <div className="ft-bot"><span>© 2026 Futlog. Site design and code all rights reserved. Member posts © their authors.</span><Link href="/info#copyright">Copyright &amp; author rights</Link></div>
+      <div className="ft-bot"><span>© 2026 Futlog. Saytın dizaynı və kodu üzrə bütün hüquqlar qorunur. Üzvlərin paylaşımları © müəlliflərinə məxsusdur.</span><Link href="/info#copyright">Müəllif hüquqları</Link></div>
     </footer>
   );
 }

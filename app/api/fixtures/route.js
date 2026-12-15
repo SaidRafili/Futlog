@@ -92,7 +92,7 @@ export async function GET() {
     console.error('GET /api/fixtures failed:', err);
     // Keep detail visible until it works, then change to: undefined
     return Response.json(
-      { error: 'Could not load fixtures from the database', detail: err.message, code: err.code || null },
+      { error: 'Oyun cədvəlini verilənlər bazasından yükləmək mümkün olmadı', detail: err.message, code: err.code || null },
       { status: 500 }
     );
   }

@@ -42,7 +42,7 @@ export function LikeButton({ type, id, count = 0, liked = false, className = 'li
   return children
     ? children({ on: st.on, n: st.n, toggle })
     : (
-      <button className={`${className}${st.on ? ' on' : ''}`} aria-pressed={st.on} onClick={toggle} title={st.on ? 'Remove like' : 'Like'}>
+      <button className={`${className}${st.on ? ' on' : ''}`} aria-pressed={st.on} onClick={toggle} title={st.on ? 'Bəyənməni ləğv et' : 'Bəyən'}>
         <svg width="15" height="15" viewBox="0 0 24 24"><path d={HEART} /></svg><span>{st.n}</span>
       </button>
     );
@@ -51,7 +51,7 @@ export function LikeButton({ type, id, count = 0, liked = false, className = 'li
 export function FollowButton({ h }) {
   const { following, toggleFollow } = useData();
   const on = following.has(h);
-  return <button className={`follow${on ? ' on' : ''}`} style={{ marginTop: 6 }} onClick={() => toggleFollow(h)}>{on ? 'Following' : 'Follow'}</button>;
+  return <button className={`follow${on ? ' on' : ''}`} style={{ marginTop: 6 }} onClick={() => toggleFollow(h)}>{on ? 'İzlənilir' : 'İzlə'}</button>;
 }
 
 export function ShareButton({ icon, className, href }) {
@@ -62,7 +62,7 @@ export function ShareButton({ icon, className, href }) {
     return () => clearTimeout(t);
   }, [done]);
   const copy = () => { navigator.clipboard?.writeText(href ? new URL(href, window.location.origin).href : window.location.href).catch(() => {}); setDone(true); };
-  return <button className={className} onClick={copy}>{icon}<span>{done ? 'Link copied' : 'Share'}</span></button>;
+  return <button className={className} onClick={copy}>{icon}<span>{done ? 'Keçid kopyalandı' : 'Paylaş'}</span></button>;
 }
 
 // Round avatar: the uploaded picture if there is one, otherwise the first letter on a colour made from the name.
@@ -88,7 +88,7 @@ export function UserCard({ u }) {
 }
 
 // Text box + Post button. onPost(text) may be async; the box is cleared only when it succeeds.
-export function Composer({ placeholder, onPost, button = 'Post', max = 1000 }) {
+export function Composer({ placeholder, onPost, button = 'Paylaş', max = 1000 }) {
   const { me, openAuth } = useData();
   const [v, setV] = useState(''), [busy, setBusy] = useState(false), [err, setErr] = useState('');
   const submit = async e => {
@@ -96,12 +96,12 @@ export function Composer({ placeholder, onPost, button = 'Post', max = 1000 }) {
     const text = v.trim(); if (!text || busy) return;
     if (!me) { openAuth('signin'); return; }
     setBusy(true); setErr('');
-    try { await onPost(text); setV(''); } catch (x) { setErr(x.message || 'Could not save that'); } finally { setBusy(false); }
+    try { await onPost(text); setV(''); } catch (x) { setErr(x.message || 'Yadda saxlamaq mümkün olmadı'); } finally { setBusy(false); }
   };
   return (
     <>
       <form className="composer" onSubmit={submit}>
-        <input value={v} onChange={e => { setV(e.target.value); setErr(''); }} placeholder={me ? placeholder : 'Sign in to join the conversation'} aria-label={placeholder} maxLength={max} /><button type="submit" disabled={busy}>{button}</button>
+        <input value={v} onChange={e => { setV(e.target.value); setErr(''); }} placeholder={me ? placeholder : 'Söhbətə qoşulmaq üçün daxil olun'} aria-label={placeholder} maxLength={max} /><button type="submit" disabled={busy}>{button}</button>
       </form>
       {err && <p className="st-err c-err" role="alert">{err}</p>}
     </>

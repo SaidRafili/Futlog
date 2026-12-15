@@ -10,11 +10,11 @@ export const runtime = 'nodejs';
 async function parse(req) {
   const blocked = checkOrigin(req); if (blocked) return { res: blocked };
   const me = await getSessionUser();
-  if (!me) return { res: fail(401, 'Sign in to follow people') };
+  if (!me) return { res: fail(401, 'İnsanları izləmək üçün daxil olun') };
   const b = await readBody(req);
   const target = cleanHandle(b?.handle);
-  if (!target) return { res: fail(400, 'Need the handle of the user') };
-  if (target === me.handle) return { res: fail(400, 'You cannot follow yourself') };
+  if (!target) return { res: fail(400, 'İstifadəçi adı tələb olunur') };
+  if (target === me.handle) return { res: fail(400, 'Özünüzü izləyə bilməzsiniz') };
   return { me, target };
 }
 
@@ -23,7 +23,7 @@ export async function POST(req) {
   try {
     const r = await query(
       `INSERT INTO follows (follower_id, followee_id) SELECT $1, user_id FROM users WHERE handle = $2 ON CONFLICT DO NOTHING`, [p.me.user_id, p.target]);
-    if (!r.rowCount && !(await query('SELECT 1 FROM users WHERE handle = $1', [p.target])).rowCount) return fail(404, 'That user has no profile yet');
+    if (!r.rowCount && !(await query('SELECT 1 FROM users WHERE handle = $1', [p.target])).rowCount) return fail(404, 'Bu istifadəçinin hələ profili yoxdur');
     return json({ ok: true });
   } catch (err) { return dbError(err); }
 }

@@ -26,6 +26,6 @@ export async function GET() {
   } catch (err) {
     console.error('GET /api/teams failed:', err);
     // message + code only (no credentials), so the page can tell you what is wrong
-    return Response.json({ error: 'Could not load teams from the database', detail: err.message || String(err), code: err.code || null }, { status: 500 });
+    return Response.json({ error: 'Komandaları verilənlər bazasından yükləmək mümkün olmadı', detail: err.message || String(err), code: err.code || null }, { status: 500 });
   }
 }

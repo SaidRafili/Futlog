@@ -77,21 +77,21 @@ export async function GET() {
 //   pick = 'home' | 'draw' | 'away'  -> save / change your pick (until kick-off)
 //   note = text (max 280, '' removes it) -> your written prediction; needs a pick first. Notes start as 'pending' (moderation comes later).
 export async function PUT(req) {
-  const g = await requireUser(req, 'Sign in to make a prediction'); if (g.res) return g.res;
-  const b = await readBody(req); if (!b) return fail(400, 'Send a JSON body');
-  const matchId = posInt(b.matchId); if (!matchId) return fail(400, 'Bad matchId');
+  const g = await requireUser(req, 'Proqnoz vermək üçün daxil olun'); if (g.res) return g.res;
+  const b = await readBody(req); if (!b) return fail(400, 'JSON məzmunu göndərin');
+  const matchId = posInt(b.matchId); if (!matchId) return fail(400, 'Yanlış matchId');
   const hasPick = b.pick !== undefined, hasNote = b.note !== undefined;
-  if (!hasPick && !hasNote) return fail(400, 'Send a pick, a note, or both');
-  if (hasPick && !PICKS.includes(b.pick)) return fail(400, 'Pick must be home, draw or away');
+  if (!hasPick && !hasNote) return fail(400, 'Seçim, qeyd və ya hər ikisini göndərin');
+  if (hasPick && !PICKS.includes(b.pick)) return fail(400, 'Seçim home, draw və ya away olmalıdır');
   const note = hasNote ? String(b.note ?? '').replace(/[\u0000-\u0008\u000B\u000C\u000E-\u001F]/g, '').trim() : null;
-  if (hasNote && note.length > MAX_NOTE) return fail(400, `Predictions are limited to ${MAX_NOTE} characters`);
+  if (hasNote && note.length > MAX_NOTE) return fail(400, `Proqnozlar ${MAX_NOTE} simvolla məhdudlaşır`);
   try {
     const now = Date.now();
     const { rows: fr } = await query(`SELECT ts FROM (${await fixturesSql()}) f WHERE f.id = $1`, [matchId]);
-    if (!fr[0]) return fail(404, 'That match does not exist');
+    if (!fr[0]) return fail(404, 'Bu matç mövcud deyil');
     const at = new Date(fr[0].ts).getTime();
-    if (at < weekStart(now) || at >= weekEnd(now)) return fail(400, 'You can only predict this week\u2019s games');
-    if (at <= now) return fail(409, 'Kick-off has passed: predictions for this game are closed');
+    if (at < weekStart(now) || at >= weekEnd(now)) return fail(400, 'Yalnız bu həftənin oyunlarına proqnoz verə bilərsiniz');
+    if (at <= now) return fail(409, 'Oyun artıq başlayıb: bu oyun üçün proqnozlar bağlanıb');
 
     let row;
     if (hasPick) {
@@ -105,7 +105,7 @@ export async function PUT(req) {
       ({ rows: [row] } = await query(
         `UPDATE predictions SET note = $3, note_status = 'pending' WHERE user_id = $1 AND match_id = $2 RETURNING pick, note`,
         [g.me.user_id, matchId, note || null]));
-      if (!row) return fail(400, 'Pick an outcome first, then add your written prediction');
+      if (!row) return fail(400, 'Əvvəlcə nəticəni seçin, sonra yazılı proqnozunuzu əlavə edin');
     }
     return json({ matchId, pick: row.pick, note: row.note || '' });
   } catch (err) { return dbError(err); }
@@ -113,14 +113,14 @@ export async function PUT(req) {
 
 // DELETE /api/predictions   body { matchId }  -> withdraw your pick (and its written prediction) until kick-off
 export async function DELETE(req) {
-  const g = await requireUser(req, 'Sign in to change a prediction'); if (g.res) return g.res;
-  const b = await readBody(req); if (!b) return fail(400, 'Send a JSON body');
-  const matchId = posInt(b.matchId); if (!matchId) return fail(400, 'Bad matchId');
+  const g = await requireUser(req, 'Proqnozu dəyişmək üçün daxil olun'); if (g.res) return g.res;
+  const b = await readBody(req); if (!b) return fail(400, 'JSON məzmunu göndərin');
+  const matchId = posInt(b.matchId); if (!matchId) return fail(400, 'Yanlış matchId');
   try {
     const now = Date.now();
     const { rows: fr } = await query(`SELECT ts FROM (${await fixturesSql()}) f WHERE f.id = $1`, [matchId]);
-    if (!fr[0]) return fail(404, 'That match does not exist');
-    if (new Date(fr[0].ts).getTime() <= now) return fail(409, 'Kick-off has passed: predictions for this game are closed');
+    if (!fr[0]) return fail(404, 'Bu matç mövcud deyil');
+    if (new Date(fr[0].ts).getTime() <= now) return fail(409, 'Oyun artıq başlayıb: bu oyun üçün proqnozlar bağlanıb');
     await query(`DELETE FROM predictions WHERE user_id = $1 AND match_id = $2`, [g.me.user_id, matchId]);
     return json({ matchId, pick: null, note: '' });
   } catch (err) { return dbError(err); }

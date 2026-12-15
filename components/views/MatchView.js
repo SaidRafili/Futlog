@@ -89,16 +89,16 @@ function MatchPage({ m, h, a, det: d, brief, init }) {
           <div className="cred">
             <div className="ticket" style={{ '--tc': COMPC[m.comp] || '#5b4fd6' }}>
               <div className="tk-main">
-                <div className="tk-head"><span>Match ticket</span><span>No. {String(m.id).padStart(7, '0')}</span></div>
+                <div className="tk-head"><span>Matç bileti</span><span>№ {String(m.id).padStart(7, '0')}</span></div>
                 <dl className="tk-grid">
-                  <div><dt>Date</dt><dd>{d.date}</dd></div>
-                  <div><dt>Kick-off</dt><dd>{d.ko}</dd></div>
-                  <div className="wide"><dt>Stage</dt><dd>{[m.stage, m.season].filter(Boolean).join(' · ')}</dd></div>
-                  <div className="wide"><dt>Venue</dt><dd>{d.venue}</dd></div>
+                  <div><dt>Tarix</dt><dd>{d.date}</dd></div>
+                  <div><dt>Başlanğıc</dt><dd>{d.ko}</dd></div>
+                  <div className="wide"><dt>Mərhələ</dt><dd>{[m.stage, m.season].filter(Boolean).join(' · ')}</dd></div>
+                  <div className="wide"><dt>Stadion</dt><dd>{d.venue}</dd></div>
                 </dl>
                 <div className="tk-meet">{d.meetings > 1
-                  ? <><span className="red">{ord(d.n)}</span> of {d.meetings} meetings on record</>
-                  : <><span className="red">Only</span> meeting on record</>}</div>
+                  ? <><span className="red">{ord(d.n)}</span> görüş · cəmi {d.meetings} qeydə alınmış görüş</>
+                  : <><span className="red">Yeganə</span> qeydə alınmış görüş</>}</div>
               </div>
               <div className="tk-stub">
                 {m.leagueLogo ? <img src={m.leagueLogo} alt="" width="34" height="34" /> : <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.6"><circle cx="12" cy="12" r="10" /><path d="M12 7l4 3-1.5 5h-5L8 10z" /></svg>}
@@ -110,8 +110,8 @@ function MatchPage({ m, h, a, det: d, brief, init }) {
         </div>
         <div className={m.img ? 'mp-photo has-img' : 'mp-photo'} style={{ '--a': h.c, '--b': a.c }}>
           {/* the big picture at the top of the page: the likely Largest Contentful Paint element */}
-          {m.img ? <Photo src={m.img} alt={`${d.venue}, where ${h.n} played ${a.n}`} width={1280} height={720} sizes="(max-width: 900px) 100vw, 60vw" priority /> : null}
-          {m.img && m.imgCredit ? <small className="mp-credit">Photo: {m.imgCredit}</small> : null}
+          {m.img ? <Photo src={m.img} alt={`${h.n} – ${a.n} matçının keçirildiyi stadion: ${d.venue}`} width={1280} height={720} sizes="(max-width: 900px) 100vw, 60vw" priority /> : null}
+          {m.img && m.imgCredit ? <small className="mp-credit">Foto: {m.imgCredit}</small> : null}
         </div>
       </section>
 
@@ -119,36 +119,36 @@ function MatchPage({ m, h, a, det: d, brief, init }) {
         <aside className="mp-side">
           <div className="stats">
             <div className="actions">
-              <button className={watched ? 'on' : ''} aria-pressed={watched} aria-label="Watched" title="Mark as watched" style={{ color: 'var(--accent)' }} onClick={() => setMark(m.id, 'watched', !watched)}>{IC.eye}<span>{fmt(Math.max(0, views))}</span></button><i className="div" />
-              <button className={liked ? 'on' : ''} aria-pressed={liked} aria-label="Like" title="Like this match" style={{ color: '#ef2b3a' }} onClick={() => setMark(m.id, 'liked', !liked)}>{IC.heart}<span>{fmt(Math.max(0, likes))}</span></button><i className="div" />
+              <button className={watched ? 'on' : ''} aria-pressed={watched} aria-label="Baxılıb" title="Baxılıb kimi işarələ" style={{ color: 'var(--accent)' }} onClick={() => setMark(m.id, 'watched', !watched)}>{IC.eye}<span>{fmt(Math.max(0, views))}</span></button><i className="div" />
+              <button className={liked ? 'on' : ''} aria-pressed={liked} aria-label="Bəyən" title="Bu matçı bəyən" style={{ color: '#ef2b3a' }} onClick={() => setMark(m.id, 'liked', !liked)}>{IC.heart}<span>{fmt(Math.max(0, likes))}</span></button><i className="div" />
             </div>
             <div className="rate">
-              <div className="rate-bars" role="group" aria-label="Rate this match">
+              <div className="rate-bars" role="group" aria-label="Matçı qiymətləndirin">
                 {Array.from({ length: 10 }, (_, k) => 10 - k).map(i => (
-                  <button key={i} className={`seg ${i <= shown ? 'on' : ''} ${mine ? 'mine' : ''}`} style={{ height: 8 + i * 2.6 }} aria-label={`Rate ${i} out of 10`} onClick={() => rate(i)} />
+                  <button key={i} className={`seg ${i <= shown ? 'on' : ''} ${mine ? 'mine' : ''}`} style={{ height: 8 + i * 2.6 }} aria-label={`10 üzərindən ${i} qiymət ver`} onClick={() => rate(i)} />
                 ))}
               </div>
-              <div className="rate-text"><b>{stats?.ratings ? avg.toFixed(1) : '–'}</b>average · {fmt(stats?.ratings || 0)} {stats?.ratings === 1 ? 'rating' : 'ratings'}<br />{mine ? `You rated ${mine}/10 · tap it again to remove` : me ? 'Tap a bar to rate this match' : 'Sign in and tap a bar to rate this match'}</div>
+              <div className="rate-text"><b>{stats?.ratings ? avg.toFixed(1) : '–'}</b>orta · {fmt(stats?.ratings || 0)} qiymət<br />{mine ? `Siz ${mine}/10 qiymət verdiniz · silmək üçün yenidən toxunun` : me ? 'Matçı qiymətləndirmək üçün çubuğa toxunun' : 'Matçı qiymətləndirmək üçün daxil olun və çubuğa toxunun'}</div>
             </div>
           </div>
           <div className="notch" />
           <div className="more">
-            <div className="mp-title"><h2>More info</h2></div>
-            <dl><dt>Kick-off</dt><dd>{d.ko}</dd><dt>Attendance</dt><dd>{d.att}</dd><dt>Competition</dt><dd>{full}</dd></dl>
+            <div className="mp-title"><h2>Əlavə məlumat</h2></div>
+            <dl><dt>Başlanğıc</dt><dd>{d.ko}</dd><dt>Tamaşaçı sayı</dt><dd>{d.att}</dd><dt>Turnir</dt><dd>{full}</dd></dl>
             {/* goals and cards come from the fixture_events table; without events show goals per team instead */}
             <MatchEvents m={m} initialEvents={init?.events} fallback={
               <ol className="goals">
                 {m.hs + m.as
-                  ? goals.map(([t, n]) => <li key={t}><b>{n}</b><MiniBadge t={t === m.h ? h : a} />{n > 1 ? 'goals' : 'goal'}</li>)
-                  : <li>No goals</li>}
-                {m.ph + m.pa ? <li><b>Pens</b>{m.ph}–{m.pa}</li> : null}
+                  ? goals.map(([t, n]) => <li key={t}><b>{n}</b><MiniBadge t={t === m.h ? h : a} />qol</li>)
+                  : <li>Qol yoxdur</li>}
+                {m.ph + m.pa ? <li><b>Pen.</b>{m.ph}–{m.pa}</li> : null}
               </ol>} />
           </div>
         </aside>
 
         <div className="mp-main">
           <div className="tabs" role="tablist">
-            <button role="tab" aria-selected="true">posts{(pcount ?? stats?.posts) == null ? null : <span className="tab-count">{fmt(pcount ?? stats?.posts)}</span>}</button>
+            <button role="tab" aria-selected="true">paylaşımlar{(pcount ?? stats?.posts) == null ? null : <span className="tab-count">{fmt(pcount ?? stats?.posts)}</span>}</button>
           </div>
           <MatchPosts m={m} brief={brief} initialPosts={init?.posts} active onCount={setPcount} />
           <MatchReviews reviews={init?.reviews} />
@@ -160,7 +160,7 @@ function MatchPage({ m, h, a, det: d, brief, init }) {
 
 // Goals and cards: GET /api/matches/:id/events (table fixture_events). Home events on the left, away on the right.
 const EV = {
-  goal: { icon: '⚽', label: '' }, penalty_goal: { icon: '⚽', label: 'pen.' }, own_goal: { icon: '⚽', label: 'o.g.', own: true },
+  goal: { icon: '⚽', label: '' }, penalty_goal: { icon: '⚽', label: 'pen.' }, own_goal: { icon: '⚽', label: 'ö.q.', own: true },
   yellow_card: { icon: '🟨', label: '' }, second_yellow: { icon: '🟨🟥', label: '' }, red_card: { icon: '🟥', label: '' }
 };
 function MatchEvents({ m, fallback, initialEvents }) {
@@ -174,14 +174,14 @@ function MatchEvents({ m, fallback, initialEvents }) {
   }, [m.id]);                                      // eslint-disable-line react-hooks/exhaustive-deps
   if (!events?.length) return fallback;
   return (
-    <ol className="ev" aria-label="Goals and cards">
+    <ol className="ev" aria-label="Qollar və kartlar">
       {events.map((e, i) => {
         const t = EV[e.type] || { icon: '•', label: '' };
         const body = (
           <span className="ev-who">
             <span className="ev-ic" aria-hidden="true">{t.icon}</span>
-            <b>{e.player || 'Unknown'}</b>{t.label ? <em> ({t.label})</em> : null}
-            {e.assist ? <small>assist: {e.assist}</small> : null}
+            <b>{e.player || 'Naməlum'}</b>{t.label ? <em> ({t.label})</em> : null}
+            {e.assist ? <small>ötürmə: {e.assist}</small> : null}
           </span>
         );
         return (
@@ -218,11 +218,11 @@ function MatchPosts({ m, brief, initialPosts, active, onCount }) {
   return (
     <>
       <PostComposer defaultTag={m.id} defaultMatch={brief} onPosted={post => setPosts(p => post.matchId === m.id ? [post, ...(p || [])] : p)} />
-      {error && <p className="st-err c-err" role="alert">Could not load posts: {error}</p>}
-      {posts === null ? <p className="empty">Loading…</p> : posts.length ? posts.map(p => (
+      {error && <p className="st-err c-err" role="alert">Paylaşımları yükləmək mümkün olmadı: {error}</p>}
+      {posts === null ? <p className="empty">Yüklənir…</p> : posts.length ? posts.map(p => (
         <PostCard key={p.id} p={p} m={brief} isOpen={open.has(p.id)} onToggle={() => toggle(p.id)} onEdit={edit} onDelete={remove}
           onReplies={n => setPosts(l => l.map(x => x.id === p.id ? { ...x, replies: n } : x))} />
-      )) : <p className="empty">No posts about this match yet.</p>}
+      )) : <p className="empty">Bu matç haqqında hələ paylaşım yoxdur.</p>}
     </>
   );
 }
@@ -232,12 +232,12 @@ function MatchReviews({ reviews }) {
   if (!reviews?.length) return null;
   return (
     <section className="mp-reviews" aria-labelledby="mp-reviews-h">
-      <h2 id="mp-reviews-h">Reviews <span className="tab-count">{reviews.length}</span></h2>
+      <h2 id="mp-reviews-h">Rəylər <span className="tab-count">{reviews.length}</span></h2>
       <ul>
         {reviews.map(r => (
           <li key={r.id} id={'review-' + r.id}>
             <h3>{r.title}</h3>
-            <p className="rv-meta"><b>{r.rating}/10</b> · <Link href={profileHref(r.user.handle)}>{r.user.name}</Link> · <time dateTime={new Date(r.at).toISOString()} suppressHydrationWarning>{shortDate(r.at)}</time>{r.likes ? ` · ${r.likes} ${r.likes === 1 ? 'like' : 'likes'}` : ''}</p>
+            <p className="rv-meta"><b>{r.rating}/10</b> · <Link href={profileHref(r.user.handle)}>{r.user.name}</Link> · <time dateTime={new Date(r.at).toISOString()} suppressHydrationWarning>{shortDate(r.at)}</time>{r.likes ? ` · ${r.likes} bəyənmə` : ''}</p>
             {r.body ? <p className="rv-body">{r.body}</p> : null}
           </li>
         ))}

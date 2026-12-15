@@ -60,7 +60,7 @@ export default function DataProvider({ children }) {
     setFollowing(s => { const n = new Set(s); on = !n.has(h); on ? n.add(h) : n.delete(h); return n; });
     queueMicrotask(() => sendJSON('/api/follows', on ? 'POST' : 'DELETE', { handle: h }).catch(e => {
       setFollowing(s => { const n = new Set(s); on ? n.delete(h) : n.add(h); return n; });
-      if (e.status === 401) openAuth('signin'); else setToast(e.message || 'Could not save that');
+      if (e.status === 401) openAuth('signin'); else setToast(e.message || 'Yadda saxlamaq mümkün olmadı');
     }));
   }, [me, openAuth]);
 
@@ -71,7 +71,7 @@ export default function DataProvider({ children }) {
     flip(on);
     sendJSON(`/api/users/${me.handle}/matches`, on ? 'POST' : 'DELETE', { matchId, kind }).catch(e => {
       flip(!on);
-      if (e.status === 401) openAuth('signin'); else setToast(e.message || 'Could not save that');
+      if (e.status === 401) openAuth('signin'); else setToast(e.message || 'Yadda saxlamaq mümkün olmadı');
     });
   }, [me, openAuth]);
 
@@ -82,7 +82,7 @@ export default function DataProvider({ children }) {
     <DataContext.Provider value={value}>
       {state.status === 'error' && (
         <p style={{ margin: 0, padding: '12px 16px', background: '#7a1010', color: '#fff', font: '14px system-ui' }}>
-          Could not start ({state.error.message}). Check that <code>DATABASE_URL</code> is set, the <code>teams</code> database exists, and the <code>teams</code> and <code>fixtures</code> tables are filled.
+          Başlatmaq mümkün olmadı ({state.error.message}). <code>DATABASE_URL</code> təyin olunduğunu, <code>teams</code> verilənlər bazasının mövcud olduğunu və <code>teams</code> ilə <code>fixtures</code> cədvəllərinin doldurulduğunu yoxlayın.
         </p>
       )}
       {children}

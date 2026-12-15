@@ -52,15 +52,15 @@ function ProfileLoader({ h, tab, sub }) {
 
   if (st.phase === 'loading') return <main id="profilePage"><div className="pf-cover" style={{ '--h': hue(h) }} /></main>;
   if (st.phase === 'missing') notFound();
-  if (st.phase === 'error') return <main id="profilePage"><div className="pf-cover" style={{ '--h': hue(h) }} /><div className="pf-wrap"><p className="pf-note" role="alert">Could not load this profile: {st.error}</p></div></main>;
+  if (st.phase === 'error') return <main id="profilePage"><div className="pf-cover" style={{ '--h': hue(h) }} /><div className="pf-wrap"><p className="pf-note" role="alert">Bu profili yükləmək mümkün olmadı: {st.error}</p></div></main>;
   return <ProfilePage key={h + '|' + tab + '|' + sub} h={h} tab={tab} sub={sub} u={st.u} />; // filters/sort reset when the profile or tab changes
 }
 
 // The Liked tab has one segment per kind of thing the user liked (shown as a switch above the list).
-const LIKED_SEGS = [['games', 'Games'], ['posts', 'Posts'], ['comments', 'Comments']];
+const LIKED_SEGS = [['games', 'Matçlar'], ['posts', 'Paylaşımlar'], ['comments', 'Şərhlər']];
 
 const ACT = {
-  watched: ['Watched', 'eye'], liked: ['Liked', 'heart'], review: ['Reviewed', 'star'], comment: ['Commented', 'chat'], follow: ['Started following', 'user'],
+  watched: ['Baxdı', 'eye'], liked: ['Bəyəndi', 'heart'], review: ['Rəy yazdı', 'star'], comment: ['Şərh yazdı', 'chat'], follow: ['İzləməyə başladı', 'user'],
 };
 const ICON = {
   eye: <path d="M2 12s4-7 10-7 10 7 10 7-4 7-10 7S2 12 2 12zm10-3a3 3 0 1 0 0 6 3 3 0 0 0 0-6z" />,
@@ -82,7 +82,7 @@ function ActivityRow({ a, label, mhref }) {
       <div><span className="act-v">{verb}</span> {what}
         {a.type === 'review' && <div className="act-q">“{a.title}” <b>{a.rating}/10</b></div>}
         {a.type === 'comment' && <div className="act-q">“{a.title}”</div>}</div>
-      <time>{a.min < 1 ? 'just now' : tAgo(a.min) + ' ago'}</time>
+      <time>{a.min < 1 ? 'indicə' : tAgo(a.min) + ' əvvəl'}</time>
     </li>
   );
 }
@@ -101,20 +101,20 @@ function UserContent({ h, mode, type, name, q, s }) {
       .catch(e => { if (!dead) setSt({ phase: 'error', message: e.message }); });
     return () => { dead = true; };
   }, [h, mode, type]);
-  if (st.phase === 'loading') return <p className="empty">Loading…</p>;
-  if (st.phase === 'error') return <p className="pf-note" role="alert">Could not load this: {st.message}</p>;
+  if (st.phase === 'loading') return <p className="empty">Yüklənir…</p>;
+  if (st.phase === 'error') return <p className="pf-note" role="alert">Bunu yükləmək mümkün olmadı: {st.message}</p>;
   const text = x => (x.body || x.title || '').toLowerCase();
   let items = st.items.filter(x => !q || text(x).includes(q.toLowerCase()));
   if (s === 'az') items = [...items].sort((a, b) => text(a).localeCompare(text(b)));
   else if (s === 'old') items = [...items].reverse();
-  if (!items.length) return <p className="empty">{q ? 'Nothing matches your search.' : mode === 'written' ? `${name} has not ${type === 'post' ? 'posted' : 'commented'} yet.` : `${name} has not liked any ${type}s yet.`}</p>;
+  if (!items.length) return <p className="empty">{q ? 'Axtarışınıza uyğun heç nə tapılmadı.' : mode === 'written' ? `${name} hələ ${type === 'post' ? 'paylaşım etməyib' : 'şərh yazmayıb'}.` : `${name} hələ heç bir ${type === 'post' ? 'paylaşımı' : 'şərhi'} bəyənməyib.`}</p>;
   if (type === 'post') return items.map(p => (
     <PostCard key={p.id} p={p} m={p.matchId ? byId(p.matchId) : null} isOpen={open.has(p.id)}
       onToggle={() => setOpen(o => { const n = new Set(o); n.has(p.id) ? n.delete(p.id) : n.add(p.id); return n; })} />
   ));
   if (type === 'comment') return <div className="pf-lc">{items.map(c => {
     const href = c.type === 'post' ? `/post/${c.targetId}` : null;
-    const on = c.type === 'post' ? 'on a post' : 'on a review';
+    const on = c.type === 'post' ? 'paylaşım üzərində' : 'rəy üzərində';
     return (
       <article key={c.id} className="comment">
         <div className="c-head">
@@ -135,13 +135,13 @@ function ProfilePage({ h, tab, sub, u }) {
   const me = !!session && h === session.handle;
   const [q, setQ] = useState(''), [f, setF] = useState(''), [s, setS] = useState('new');
 
-  const stats = [['matches', u.watched.length, 'Watched'], ['liked', u.liked.length, 'Liked'], ['posts', u.counts.posts, 'Posts']];
+  const stats = [['matches', u.watched.length, 'Baxılanlar'], ['liked', u.liked.length, 'Bəyənilənlər'], ['posts', u.counts.posts, 'Paylaşımlar']];
   const likedGames = tab === 'liked' && sub === 'games';
   const likedOther = tab === 'liked' && !likedGames;          // liked posts / comments come from the API
   const written = tab === 'posts' || tab === 'comments';      // what this user wrote themselves
   const filterOpts = tab === 'matches' || likedGames
-    ? ['League', ...uniq(matches, 'comp')].map((c, i) => [i ? c : '', c])
-    : tab === 'reviews' ? [['', 'All ratings'], ['8', '8+ rating'], ['9', '9+ rating']] : null;
+    ? ['Liqa', ...uniq(matches, 'comp')].map((c, i) => [i ? c : '', c])
+    : tab === 'reviews' ? [['', 'Bütün qiymətlər'], ['8', '8+ qiymət'], ['9', '9+ qiymət']] : null;
 
   // ---- list ----
   let list = null;
@@ -172,7 +172,7 @@ function ProfilePage({ h, tab, sub, u }) {
       ? <div className={mode === 'grid' ? 'match-grid' : mode === 'users' ? 'pf-users' : mode === 'activity' ? '' : 'pf-cards'}>
           {mode === 'activity' ? <ul className="pf-act">{items.map(i => <Fragment key={i.key}>{i.node}</Fragment>)}</ul> : items.map(i => <Fragment key={i.key}>{i.node}</Fragment>)}
         </div>
-      : <p className="empty">{q || f ? 'Nothing matches your search or filter.' : tab === 'activity' ? `${u.name} has no activity yet.` : `${u.name} has nothing here yet.`}</p>;
+      : <p className="empty">{q || f ? 'Axtarışınıza və ya filtrinizə uyğun heç nə tapılmadı.' : tab === 'activity' ? `${u.name} hələ heç bir fəaliyyət göstərməyib.` : `${u.name} üçün burada hələ heç nə yoxdur.`}</p>;
   }
 
   const cover = u.banner ? undefined : { '--h': u.hue ?? hue(h) };
@@ -191,32 +191,32 @@ function ProfilePage({ h, tab, sub, u }) {
       <div className="pf-wrap">
         <header className="pf-head">
           <Avatar name={u.name} src={u.avatar} className="pf-av" />
-          <div className="pf-id"><div className="pf-name"><h1>{u.name}</h1>{me && <Link className="follow pf-edit" href="/settings">Edit profile</Link>}</div><div className="handle">@{u.h}</div>
+          <div className="pf-id"><div className="pf-name"><h1>{u.name}</h1>{me && <Link className="follow pf-edit" href="/settings">Profili redaktə et</Link>}</div><div className="handle">@{u.h}</div>
             <div className="pf-follow">
-              <Link href={`/profile/${u.h}?tab=followers`}><b>{u.followers.length}</b> Followers</Link>
-              <Link href={`/profile/${u.h}?tab=following`}><b>{u.following.length}</b> Following</Link>
+              <Link href={`/profile/${u.h}?tab=followers`}><b>{u.followers.length}</b> İzləyici</Link>
+              <Link href={`/profile/${u.h}?tab=following`}><b>{u.following.length}</b> İzlənilən</Link>
             </div>
             {u.bio ? <p className="pf-bio">{u.bio}</p> : null}
             <ul className="pf-meta">
               {u.loc && u.loc !== '—' ? <li><svg width="13" height="13" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">{ICON.pin}</svg>{u.loc}</li> : null}
-              <li>Joined {u.joined}</li>
-              {u.fav ? <li>Supports <Link href={`/search?q=${encodeURIComponent(u.fav.n)}`}>{u.fav.n}</Link></li> : null}
+              <li>Qoşulub: {u.joined}</li>
+              {u.fav ? <li>Azarkeşi: <Link href={`/search?q=${encodeURIComponent(u.fav.n)}`}>{u.fav.n}</Link></li> : null}
             </ul>
             {!me && <div className="pf-btns"><FollowButton h={u.h} /></div>}</div>
           <div className="pf-stats">{stats.map(([k, n, l]) => <Link key={k} href={`/profile/${u.h}?tab=${k}`}><b>{n}</b>{l}</Link>)}</div>
         </header>
         <div className="pf-body">
-          <nav className="pf-side" aria-label="Profile sections">
-            <Link href={`/profile/${h}?tab=activity`} className={tab === 'activity' ? 'on' : ''}>Activity</Link>
-            <Link href={`/profile/${h}?tab=matches`} className={tab === 'matches' ? 'on' : ''}>Watched</Link>
-            <Link href={`/profile/${h}?tab=liked`} className={tab === 'liked' ? 'on' : ''}>Liked</Link>
+          <nav className="pf-side" aria-label="Profil bölmələri">
+            <Link href={`/profile/${h}?tab=activity`} className={tab === 'activity' ? 'on' : ''}>Fəaliyyət</Link>
+            <Link href={`/profile/${h}?tab=matches`} className={tab === 'matches' ? 'on' : ''}>Baxılanlar</Link>
+            <Link href={`/profile/${h}?tab=liked`} className={tab === 'liked' ? 'on' : ''}>Bəyənilənlər</Link>
             <div className="pf-sep" role="separator" />
-            <Link href={`/profile/${h}?tab=posts`} className={tab === 'posts' ? 'on' : ''}>Posts</Link>
-            <Link href={`/profile/${h}?tab=comments`} className={tab === 'comments' ? 'on' : ''}>Comments</Link>
+            <Link href={`/profile/${h}?tab=posts`} className={tab === 'posts' ? 'on' : ''}>Paylaşımlar</Link>
+            <Link href={`/profile/${h}?tab=comments`} className={tab === 'comments' ? 'on' : ''}>Şərhlər</Link>
           </nav>
           <section>
             {tab === 'liked' && (
-              <div className="pf-seg" role="tablist" aria-label="What this user liked">
+              <div className="pf-seg" role="tablist" aria-label="İstifadəçinin bəyəndikləri">
                 {LIKED_SEGS.map(([k, l]) => (
                   <Link key={k} role="tab" aria-selected={sub === k} className={sub === k ? 'on' : ''} replace scroll={false}
                     href={`/profile/${h}?tab=liked${k === 'games' ? '' : '&type=' + k}`}>{l}</Link>
@@ -224,11 +224,11 @@ function ProfilePage({ h, tab, sub, u }) {
               </div>
             )}
             <div className="pf-tools">
-              <input type="search" placeholder="Search" aria-label="Search this page" value={q} onChange={e => setQ(e.target.value)} /><span className="sp" />
+              <input type="search" placeholder="Axtar" aria-label="Bu səhifədə axtar" value={q} onChange={e => setQ(e.target.value)} /><span className="sp" />
               {tab !== 'about' && filterOpts && (
-                <select aria-label="Filter" value={f} onChange={e => setF(e.target.value)}>{filterOpts.map(([v, l]) => <option key={v} value={v}>{l}</option>)}</select>
+                <select aria-label="Filtr" value={f} onChange={e => setF(e.target.value)}>{filterOpts.map(([v, l]) => <option key={v} value={v}>{l}</option>)}</select>
               )}
-              <button onClick={() => setS(SORTS[(SORTS.findIndex(x => x[0] === s) + 1) % 3][0])}>Sort by: {SORTS.find(x => x[0] === s)[1]} ⇅</button>
+              <button onClick={() => setS(SORTS[(SORTS.findIndex(x => x[0] === s) + 1) % 3][0])}>Sırala: {SORTS.find(x => x[0] === s)[1]} ⇅</button>
             </div>
             <div>{list}</div>
           </section>

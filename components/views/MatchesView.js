@@ -10,7 +10,7 @@ const STEP = 100;
 // Filters live in the address (?league=39&season=2026%2F27&team=arsenal&result=home&sort=old), so a filtered list can be shared / bookmarked
 // and the league buttons on the home page can link straight to one league. Default order is newest first.
 const KEYS = ['league', 'season', 'team', 'result', 'sort'];
-const RESULTS = [['', 'Any result'], ['home', 'Home win'], ['draw', 'Draw'], ['away', 'Away win']];
+const RESULTS = [['', 'İstənilən nəticə'], ['home', 'Ev sahibinin qələbəsi'], ['draw', 'Heç-heçə'], ['away', 'Qonağın qələbəsi']];
 
 export default function MatchesView() {
   const d = useData();
@@ -61,7 +61,7 @@ export default function MatchesView() {
   if (!ready) return null;
   const total = list.length, active = !!(f.league || f.season || f.result || team.trim() || f.sort);
   const lg = leagues.find(l => l.id === f.league);
-  const title = `${lg ? lg.name : 'All matches'} · ${f.sort === 'old' ? 'oldest' : 'newest'} first`;
+  const title = `${lg ? lg.name : 'Bütün matçlar'} · əvvəlcə ən ${f.sort === 'old' ? 'köhnə' : 'yeni'}`;
   const clear = () => { setTeam(''); router.replace(path, { scroll: false }); };
 
   return (
@@ -69,40 +69,40 @@ export default function MatchesView() {
       <div className="ad-space" aria-hidden="true" />
       <main className="content">
         <section>
-          <div className="sec-head"><h2>{title}</h2><span style={{ fontSize: 12, color: 'var(--muted)' }}>{Math.min(shown, total)} of {total}{active ? ` (${all.length} in total)` : ''}</span></div>
+          <div className="sec-head"><h2>{title}</h2><span style={{ fontSize: 12, color: 'var(--muted)' }}>{Math.min(shown, total)} / {total}{active ? ` (cəmi ${all.length})` : ''}</span></div>
 
-          <form className="mf" role="search" aria-label="Filter matches" onSubmit={e => e.preventDefault()}>
-            <label>League
+          <form className="mf" role="search" aria-label="Matçları filtrlə" onSubmit={e => e.preventDefault()}>
+            <label>Liqa
               <select value={f.league} onChange={e => set({ league: e.target.value })}>
-                <option value="">All leagues</option>
+                <option value="">Bütün liqalar</option>
                 {leagues.map(l => <option key={l.id} value={l.id}>{l.name} ({l.n})</option>)}
               </select>
             </label>
-            <label>Season
+            <label>Mövsüm
               <select value={f.season} onChange={e => set({ season: e.target.value })}>
-                <option value="">All seasons</option>
+                <option value="">Bütün mövsümlər</option>
                 {seasons.map(s => <option key={s} value={s}>{s}</option>)}
               </select>
             </label>
-            <label>Result
+            <label>Nəticə
               <select value={f.result} onChange={e => set({ result: e.target.value })}>
                 {RESULTS.map(([v, t]) => <option key={v} value={v}>{t}</option>)}
               </select>
             </label>
-            <label>Team
-              <input type="search" value={team} placeholder="Any team" onChange={e => { setTeam(e.target.value); set({ team: e.target.value }); }} />
+            <label>Komanda
+              <input type="search" value={team} placeholder="İstənilən komanda" onChange={e => { setTeam(e.target.value); set({ team: e.target.value }); }} />
             </label>
-            <label>Order
+            <label>Sıralama
               <select value={f.sort} onChange={e => set({ sort: e.target.value })}>
-                <option value="">Newest first</option>
-                <option value="old">Oldest first</option>
+                <option value="">Əvvəlcə ən yeni</option>
+                <option value="old">Əvvəlcə ən köhnə</option>
               </select>
             </label>
-            {active && <button type="button" className="btn ghost sm mf-clear" onClick={clear}>Clear filters</button>}
+            {active && <button type="button" className="btn ghost sm mf-clear" onClick={clear}>Filtrləri təmizlə</button>}
           </form>
 
-          {total ? <div className="match-grid">{list.slice(0, shown).map(m => <MatchCard key={m.id} m={m} />)}</div> : <p className="empty">{active ? 'No matches fit these filters.' : 'No matches yet.'}</p>}
-          {shown < total && <div className="ml-more"><button className="btn" onClick={() => setShown(n => n + STEP)}>Load 100 more</button></div>}
+          {total ? <div className="match-grid">{list.slice(0, shown).map(m => <MatchCard key={m.id} m={m} />)}</div> : <p className="empty">{active ? 'Bu filtrlərə uyğun matç yoxdur.' : 'Hələ matç yoxdur.'}</p>}
+          {shown < total && <div className="ml-more"><button className="btn" onClick={() => setShown(n => n + STEP)}>Daha 100 matç yüklə</button></div>}
         </section>
       </main>
       <div className="ad-space" aria-hidden="true" />

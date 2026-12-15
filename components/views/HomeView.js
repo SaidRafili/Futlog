@@ -86,8 +86,8 @@ function LeaguePills({ matches }) {
   if (!leagues.length) return null;
   return (
     <div className="lg-wrap">
-      {edge.left && <button type="button" className="lg-arrow lg-prev" aria-label="Scroll leagues left" onClick={() => go(-1)}>‹</button>}
-      <nav className="lg-pills" aria-label="Leagues" ref={ref}>
+      {edge.left && <button type="button" className="lg-arrow lg-prev" aria-label="Liqaları sola sürüşdür" onClick={() => go(-1)}>‹</button>}
+      <nav className="lg-pills" aria-label="Liqalar" ref={ref}>
         {leagues.map(l => (
           <Link key={l.id} className="lg-pill" href={`/matches?league=${l.id}`}>
             <span className="lg-badge">{l.logo ? <img src={l.logo} alt="" width="20" height="20" loading="lazy" decoding="async" /> : l.name.slice(0, 1)}</span>
@@ -95,7 +95,7 @@ function LeaguePills({ matches }) {
           </Link>
         ))}
       </nav>
-      {edge.right && <button type="button" className="lg-arrow lg-next" aria-label="Scroll leagues right" onClick={() => go(1)}>›</button>}
+      {edge.right && <button type="button" className="lg-arrow lg-next" aria-label="Liqaları sağa sürüşdür" onClick={() => go(1)}>›</button>}
     </div>
   );
 }
@@ -122,11 +122,11 @@ export default function HomeView() {
   }, [d.meReady, who]);
 
   // "Recently added": newest posts + newest finished matches, newest first
-  const snip = t => { const x = String(t || '').replace(/\s+/g, ' ').trim(); return x.length > 70 ? x.slice(0, 69).trimEnd() + '…' : x || 'a picture'; };
+  const snip = t => { const x = String(t || '').replace(/\s+/g, ' ').trim(); return x.length > 70 ? x.slice(0, 69).trimEnd() + '…' : x || 'şəkil'; };
   const updates = ready ? [
     ...[...newest].sort((a, b) => new Date(b.at) - new Date(a.at)).slice(0, 3)
-      .map(p => ({ key: 'p' + p.id, t: `New post by ${p.user.name}: ${snip(p.body)}`, href: postPath(p.id, p.body), at: new Date(p.at).getTime() })),
-    ...d.matches.slice(0, 2).map(m => ({ key: 'm' + m.id, t: `New match added: ${d.label(m)}`, href: d.mhref(m), at: m.ts })),
+      .map(p => ({ key: 'p' + p.id, t: `${p.user.name} tərəfindən yeni paylaşım: ${snip(p.body)}`, href: postPath(p.id, p.body), at: new Date(p.at).getTime() })),
+    ...d.matches.slice(0, 2).map(m => ({ key: 'm' + m.id, t: `Yeni matç əlavə olundu: ${d.label(m)}`, href: d.mhref(m), at: m.ts })),
   ].sort((x, y) => y.at - x.at) : [];
 
   return (
@@ -134,18 +134,18 @@ export default function HomeView() {
       <div className="ad-space" aria-hidden="true" />
       <main className="content">
         {/* the page's one <h1>: the site tagline (visually hidden, the logo above is the visible brand) */}
-        <h1 className="sr-only">Futlog: log, rate and revisit the football matches you watch</h1>
+        <h1 className="sr-only">Futlog: izlədiyiniz futbol matçlarını qeyd edin, qiymətləndirin və yenidən xatırlayın</h1>
         {ready && <LeaguePills matches={d.matches} />}
 
         <section id="matches">
-          <div className="sec-head"><h2>Top matches this week</h2><Link href="/matches">See all matches</Link></div>
+          <div className="sec-head"><h2>Bu həftənin ən yaxşı matçları</h2><Link href="/matches">Bütün matçlara bax</Link></div>
           <div className="match-grid match-grid-home" ref={gridRef}>{shownMatches.map(m => <MatchCard key={m.id} m={m} />)}</div>
         </section>
 
         <section id="posts">
-          <div className="sec-head"><h2>Posts to explore</h2><Link href="/feed">Open the feed</Link></div>
+          <div className="sec-head"><h2>Kəşf etmək üçün paylaşımlar</h2><Link href="/feed">Lentə keç</Link></div>
           {posts && !posts.length
-            ? <p className="empty">No posts yet. <Link href="/feed" style={{ color: 'var(--accent)' }}>Share the first one.</Link></p>
+            ? <p className="empty">Hələ paylaşım yoxdur. <Link href="/feed" style={{ color: 'var(--accent)' }}>İlk paylaşımı siz edin.</Link></p>
             : <div className="pin-grid">{ready && posts?.slice(0, phone ? POSTS_PHONE : POSTS_SHOWN).map(p => (
                 <PostCard pin key={p.id} p={p} m={p.matchId ? d.byId(p.matchId) : null}
                   onReplies={n => setPosts(l => l.map(x => x.id === p.id ? { ...x, replies: n } : x))} />
@@ -153,7 +153,7 @@ export default function HomeView() {
         </section>
 
         <section>
-          <div className="sec-head"><h2>Recently added</h2></div>
+          <div className="sec-head"><h2>Son əlavə olunanlar</h2></div>
           <ul className="updates">
             {updates.map(u => <li key={u.key}><Link href={u.href}>{u.t}</Link><time>{timeAgo(u.at)}</time></li>)}
           </ul>

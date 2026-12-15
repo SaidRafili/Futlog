@@ -11,7 +11,7 @@ export function PostImages({ images }) {
     <>
       <div className={`pm pm-${images.length}`} style={images.length === 1 ? { aspectRatio: ratio } : undefined}>
         {images.map((im, i) => (
-          <button key={im.id} type="button" className="pm-i" onClick={() => setOpen(i)} aria-label={im.alt ? `Open picture: ${im.alt}` : `Open picture ${i + 1} of ${images.length}`}>
+          <button key={im.id} type="button" className="pm-i" onClick={() => setOpen(i)} aria-label={im.alt ? `Şəkli aç: ${im.alt}` : `Şəkli aç: ${i + 1} / ${images.length}`}>
             <img src={im.url} alt={im.alt || ''} loading="lazy" decoding="async" />
           </button>
         ))}
@@ -38,14 +38,14 @@ function Lightbox({ images, start, onClose }) {
   }, [go, n, onClose]);
   const im = images[i];
   return (
-    <div className="lb" role="dialog" aria-modal="true" aria-label="Picture viewer" ref={box} tabIndex={-1} onClick={onClose}>
-      <button className="lb-x" onClick={onClose} aria-label="Close">✕</button>
-      {n > 1 && <button className="lb-n prev" onClick={e => { e.stopPropagation(); go(-1); }} aria-label="Previous picture">‹</button>}
+    <div className="lb" role="dialog" aria-modal="true" aria-label="Şəkil göstəricisi" ref={box} tabIndex={-1} onClick={onClose}>
+      <button className="lb-x" onClick={onClose} aria-label="Bağla">✕</button>
+      {n > 1 && <button className="lb-n prev" onClick={e => { e.stopPropagation(); go(-1); }} aria-label="Əvvəlki şəkil">‹</button>}
       <figure onClick={e => e.stopPropagation()}>
         <img src={im.url} alt={im.alt || ''} />
         {(im.alt || n > 1) && <figcaption>{im.alt}{n > 1 ? <small>{i + 1} / {n}</small> : null}</figcaption>}
       </figure>
-      {n > 1 && <button className="lb-n next" onClick={e => { e.stopPropagation(); go(1); }} aria-label="Next picture">›</button>}
+      {n > 1 && <button className="lb-n next" onClick={e => { e.stopPropagation(); go(1); }} aria-label="Növbəti şəkil">›</button>}
     </div>
   );
 }

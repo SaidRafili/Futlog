@@ -18,7 +18,7 @@ export const runtime = 'nodejs';
 export async function GET(req) {
   const sp = new URL(req.url).searchParams;
   const type = sp.get('type');
-  if (!TARGETS.includes(type)) return fail(400, 'type must be review or post');
+  if (!TARGETS.includes(type)) return fail(400, 'type review və ya post olmalıdır');
   try {
     const me = await getSessionUser(), meId = me?.user_id ?? null;
     if (sp.get('top') === '1') {
@@ -32,26 +32,26 @@ export async function GET(req) {
       const { rows } = await query(`${COMMENT_SELECT} WHERE c.target_type = $2 AND c.parent_id IS NULL ORDER BY likes DESC, c.created_at DESC LIMIT ${limit}`, [meId, type]);
       return json({ comments: rows.map(r => commentOut(r, meId)) });
     }
-    const id = bigId(sp.get('id')); if (!id) return fail(400, 'Need the id of the thing');
+    const id = bigId(sp.get('id')); if (!id) return fail(400, 'Obyektin identifikatoru tələb olunur');
     return json({ comments: await loadComments(type, id, meId, sp.get('sort')) });
   } catch (err) { return dbError(err); }
 }
 
 // POST /api/comments   body { type, id, body, parentId? }   -> saves a new comment (or a reply when parentId is given)
 export async function POST(req) {
-  const g = await requireUser(req, 'Sign in to comment'); if (g.res) return g.res;
-  const b = await readBody(req); if (!b) return fail(400, 'Send a JSON body');
+  const g = await requireUser(req, 'Şərh yazmaq üçün daxil olun'); if (g.res) return g.res;
+  const b = await readBody(req); if (!b) return fail(400, 'JSON məzmunu göndərin');
   const type = b.type, id = bigId(b.id), text = String(b.body ?? '').trim();
-  if (!TARGETS.includes(type) || !id) return fail(400, 'Need type (review, post) and id');
-  if (!text) return fail(400, 'Write something first');
-  if (text.length > MAX_COMMENT) return fail(400, `Comments are limited to ${MAX_COMMENT} characters`);
+  if (!TARGETS.includes(type) || !id) return fail(400, 'type (review, post) və id tələb olunur');
+  if (!text) return fail(400, 'Əvvəlcə nəsə yazın');
+  if (text.length > MAX_COMMENT) return fail(400, `Şərhlər ${MAX_COMMENT} simvolla məhdudlaşır`);
   try {
-    if (!(await targetExists(type, id, g.me.user_id))) return fail(404, 'That ' + type + ' does not exist');
+    if (!(await targetExists(type, id, g.me.user_id))) return fail(404, 'Bu ' + (type === 'post' ? 'paylaşım' : 'rəy') + ' mövcud deyil');
     let parent = null, repliedTo = null;
     if (b.parentId != null) {
-      const pid = bigId(b.parentId); if (!pid) return fail(400, 'Bad parentId');
+      const pid = bigId(b.parentId); if (!pid) return fail(400, 'Yanlış parentId');
       const p = (await query('SELECT comment_id, parent_id, target_type, target_id FROM comments WHERE comment_id = $1', [pid])).rows[0];
-      if (!p || p.target_type !== type || String(p.target_id) !== String(id)) return fail(400, 'You can only reply to a comment on the same page');
+      if (!p || p.target_type !== type || String(p.target_id) !== String(id)) return fail(400, 'Yalnız eyni səhifədəki şərhə cavab verə bilərsiniz');
       repliedTo = pid;                                // the person who is told: the comment you actually answered
       parent = p.parent_id ?? p.comment_id;          // replies are one level deep: replying to a reply attaches to the top comment
     }

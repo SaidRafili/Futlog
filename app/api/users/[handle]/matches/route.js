@@ -8,11 +8,11 @@ export const runtime = 'nodejs';
 // DELETE /api/users/:handle/matches   same body                                                -> removes it
 async function parse(req, params) {
   const handle = cleanHandle((await params).handle);
-  if (!handle) return { res: fail(404, 'No such user') };
+  if (!handle) return { res: fail(404, 'Belə istifadəçi yoxdur') };
   const auth = await authorize(req, handle); if (auth.res) return { res: auth.res };
   const b = await readBody(req);
   const matchId = Number(b?.matchId);
-  if (!Number.isInteger(matchId) || matchId <= 0 || !KINDS.includes(b?.kind)) return { res: fail(400, 'Need matchId and kind (watched, liked or onsite)') };
+  if (!Number.isInteger(matchId) || matchId <= 0 || !KINDS.includes(b?.kind)) return { res: fail(400, 'matchId və kind (watched, liked və ya onsite) tələb olunur') };
   return { handle, matchId, kind: b.kind };
 }
 

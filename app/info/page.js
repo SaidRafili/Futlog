@@ -1,4 +1,4 @@
-export const metadata = { title: 'About · Futlog' };
+export const metadata = { title: 'Haqqında · Futlog' };
 
 // same accounts as the footer (components/Footer.js); TikTok handle is a guess: change it if the account is named differently
 const SOCIAL = [
@@ -13,78 +13,78 @@ export default function Page() {
     <main className="info">
       <div className="info-main">
         <section id="about">
-          <h1>About Futlog</h1>
-          <p className="lead">Half the planet follows football: about 3.5 billion people. Yet almost none can tell you what they watched last month. The goal you screamed at, the match with your father, the game that broke your heart: it all disappears into a scroll. We are building the place where it doesn&apos;t.</p>
-          <p style={{marginTop:12}}>Futlog is the diary and reputation layer for football fans. Log a match in seconds, rate it, review it, predict the next one. Passionate fans come to remember; knowledgeable fans come to be recognised.</p>
+          <h1>Futlog haqqında</h1>
+          <p className="lead">Planetin yarısı futbolu izləyir: təxminən 3,5 milyard insan. Amma onların demək olar ki, heç biri keçən ay nə izlədiyini deyə bilmir. Qışqıraraq sevindiyiniz qol, atanızla birlikdə izlədiyiniz matç, ürəyinizi qıran oyun: hamısı lentin içində itib-batır. Biz bunun baş vermədiyi yeri qururuq.</p>
+          <p style={{marginTop:12}}>Futlog futbol azarkeşləri üçün gündəlik və nüfuz platformasıdır. Matçı bir neçə saniyəyə qeyd edin, qiymətləndirin, ona rəy yazın, növbətisinə proqnoz verin. Həvəskar azarkeşlər xatırlamaq üçün, bilikli azarkeşlər isə tanınmaq üçün gəlir.</p>
         </section>
 
         <section id="problem">
-          <div className="sec-head"><h2>The problem</h2></div>
-          <p>Fans already log, rate, debate and analyse football every single day, but in pieces: scores in one app, debates on Reddit, analysis in blogs, opinions on social media. Doing what Futlog does takes four or five apps, and none of them remembers who you are.</p>
-          <p style={{marginTop:10}}>Nobody can find the fans who truly understand the game. And clubs, media and brands spend billions on fans without a structured view of what they think. Fan engagement alone is an estimated $8 billion market, heading past $20 billion by 2030.</p>
+          <div className="sec-head"><h2>Problem</h2></div>
+          <p>Azarkeşlər artıq hər gün futbolu qeyd edir, qiymətləndirir, müzakirə edir və təhlil edir, amma bunu hissə-hissə edirlər: nəticələr bir tətbiqdə, müzakirələr Reddit-də, təhlillər bloqlarda, fikirlər sosial şəbəkələrdə. Futlog-un etdiyini etmək dörd-beş tətbiq tələb edir və onların heç biri sizin kim olduğunuzu xatırlamır.</p>
+          <p style={{marginTop:10}}>Oyunu həqiqətən başa düşən azarkeşləri heç kim tapa bilmir. Klublar, media və brendlər isə azarkeşlərin nə düşündüyünə dair strukturlaşdırılmış mənzərə olmadan onlara milyardlar xərcləyir. Təkcə azarkeş cəlbetməsi bazarının təxminən 8 milyard dollar olduğu və 2030-cu ilə qədər 20 milyard dolları keçəcəyi təxmin edilir.</p>
         </section>
 
         <section id="how">
-          <div className="sec-head"><h2>What you can do</h2></div>
+          <div className="sec-head"><h2>Nələr edə bilərsiniz</h2></div>
           <ul>
-            <li>Log a match in seconds and mark it as watched or liked.</li>
-            <li>Rate a match out of 10 and write a review.</li>
-            <li>Predict the next match and climb the leaderboards.</li>
-            <li>Join the discussion in comments and read match analysis and takes from the community.</li>
-            <li>Follow other fans and keep up with them in your feed.</li>
+            <li>Matçı bir neçə saniyəyə qeyd edin, baxılıb və ya bəyənilib kimi işarələyin.</li>
+            <li>Matçı 10 üzərindən qiymətləndirin və rəy yazın.</li>
+            <li>Növbəti matça proqnoz verin və reytinqlərdə yüksəlin.</li>
+            <li>Şərhlərdə müzakirəyə qoşulun, icmanın matç təhlillərini və fikirlərini oxuyun.</li>
+            <li>Digər azarkeşləri izləyin və onların paylaşımlarından lentinizdə xəbərdar olun.</li>
           </ul>
-          <p style={{marginTop:10}}>Predictions and leaderboards reveal who really understands football and bring them together in one healthier community. Every action creates structured data nobody else has: not just what happened, but what fans thought, and who was right.</p>
+          <p style={{marginTop:10}}>Proqnozlar və reytinqlər futbolu kimin həqiqətən başa düşdüyünü üzə çıxarır və onları daha sağlam bir icmada birləşdirir. Hər addım başqasında olmayan strukturlaşdırılmış məlumat yaradır: yalnız nə baş verdiyini deyil, azarkeşlərin nə düşündüyünü və kimin haqlı olduğunu da.</p>
         </section>
 
         <section id="roadmap">
-          <div className="sec-head"><h2>Where we&apos;re going</h2></div>
-          <div className="card"><b>1. A free community</b><p>Logging, rating, reviewing and predicting, free for every fan.</p></div>
-          <div className="card"><b>2. Premium and sponsorships</b><p>Premium subscriptions and sports-brand sponsorships.</p></div>
-          <div className="card"><b>3. B2B fan insight</b><p>Anonymised fan-sentiment and prediction data for clubs, media and federations, who today rely on surveys. Reports on the Futez deal describe exactly this asset: structured supporter data.</p></div>
-          <p style={{marginTop:10}}>Football doesn&apos;t end at the final whistle, and every fan&apos;s journey deserves a place. Thank you.</p>
+          <div className="sec-head"><h2>Hara gedirik</h2></div>
+          <div className="card"><b>1. Pulsuz icma</b><p>Qeyd etmə, qiymətləndirmə, rəy yazma və proqnoz vermə hər azarkeş üçün pulsuzdur.</p></div>
+          <div className="card"><b>2. Premium və sponsorluq</b><p>Premium abunəliklər və idman brendlərinin sponsorluğu.</p></div>
+          <div className="card"><b>3. B2B azarkeş analitikası</b><p>Bu gün sorğulara arxalanan klublar, media və federasiyalar üçün anonimləşdirilmiş azarkeş rəyi və proqnoz məlumatları. Futez razılaşması barədə xəbərlər məhz bu aktivi təsvir edir: strukturlaşdırılmış tərəfdar məlumatları.</p></div>
+          <p style={{marginTop:10}}>Futbol son fitlə bitmir və hər azarkeşin yolu özünə yer layiqdir. Təşəkkür edirik.</p>
         </section>
 
         <section id="faq">
-          <div className="sec-head"><h2>FAQ</h2></div>
-          <div className="card"><b>Is Futlog free?</b><p>Yes. Browsing, logging and commenting are free.</p></div>
-          <div className="card"><b>Where does the match data come from?</b><p>Team and match details are loaded automatically from various resources periodically</p></div>
-          <div className="card"><b>How do I report a mistake?</b><p>Use the contact details on this page and include a link to the match or post.</p></div>
+          <div className="sec-head"><h2>Tez-tez verilən suallar</h2></div>
+          <div className="card"><b>Futlog pulsuzdurmu?</b><p>Bəli. Baxmaq, qeyd etmək və şərh yazmaq pulsuzdur.</p></div>
+          <div className="card"><b>Matç məlumatları haradan gəlir?</b><p>Komanda və matç təfərrüatları müxtəlif mənbələrdən dövri olaraq avtomatik yüklənir.</p></div>
+          <div className="card"><b>Xətanı necə bildirim?</b><p>Bu səhifədəki əlaqə məlumatlarından istifadə edin və matça və ya paylaşıma keçid əlavə edin.</p></div>
         </section>
 
         <section id="copyright">
-          <div className="sec-head"><h2>Copyright &amp; author rights</h2><span className="muted">Last updated 30 October 2026</span></div>
-          <div className="card"><b>What belongs to Futlog</b><p>The Futlog name, logo, site design, layout, source code, and the text we write ourselves (such as this page and our help content) are © 2026 Futlog. All rights reserved. You may not copy, resell or republish them without our written permission.</p></div>
-          <div className="card"><b>What belongs to you</b><p>You keep full ownership and author rights over everything you post: your posts, reviews, comments, ratings, bio, profile photo, banner and post pictures. Futlog does not claim ownership of your work, and your name or username stays attached to it as its author.</p></div>
-          <div className="card"><b>The licence you give us</b><p>To run the site, you give Futlog a free, non-exclusive, worldwide licence to store, display, resize and distribute your content on Futlog and in its previews (for example when a post is shared as a link). This licence only exists to operate the service, and it ends when you delete the content or your account, apart from copies that others have already quoted or shared, and routine backups that expire on their own schedule.</p></div>
-          <div className="card"><b>Other people&apos;s content</b><p>Other members own what they post. Do not copy their posts, reviews or pictures elsewhere without their permission, other than short quotations with credit, as the law allows. Only post pictures, text or media that you created or have the right to share, and credit the source where one exists.</p></div>
-          <div className="card"><b>Football names, crests and logos</b><p>Team names, club crests, competition logos and player names belong to their respective owners (clubs, leagues, federations and rights holders). They appear on Futlog only to identify teams and matches. Futlog is an independent fan project and is not affiliated with, sponsored by or endorsed by any club, league or governing body.</p></div>
-          <div className="card"><b>Match facts and data</b><p>Facts such as fixtures, dates and final scores are not owned by anyone. Our selection, arrangement and descriptions of them, and the ratings and reviews on top of them, are protected as described above. We do not show match footage, broadcast images or commentary.</p></div>
-          <div className="card"><b>Copyright complaints</b><p>If you believe something on Futlog copies your work or infringes your rights, email <a className="lnk" href="mailto:futlogcom@gmail.com">futlogcom@gmail.com</a> with a link to the content, a description of your work, and your contact details. We review reports promptly, may remove or disable the content while we do, and may close the accounts of people who repeatedly infringe.</p></div>
+          <div className="sec-head"><h2>Müəllif hüquqları</h2><span className="muted">Son yenilənmə: 30 oktyabr 2026</span></div>
+          <div className="card"><b>Futlog-a məxsus olanlar</b><p>Futlog adı, loqosu, saytın dizaynı, maketi, mənbə kodu və özümüzün yazdığımız mətnlər (məsələn, bu səhifə və yardım məzmunumuz) © 2026 Futlog. Bütün hüquqlar qorunur. Yazılı icazəmiz olmadan onları kopyalamaq, yenidən satmaq və ya yenidən dərc etmək olmaz.</p></div>
+          <div className="card"><b>Sizə məxsus olanlar</b><p>Paylaşdığınız hər şey üzərində tam mülkiyyət və müəllif hüquqları sizdə qalır: paylaşımlar, rəylər, şərhlər, qiymətlər, bioqrafiya, profil şəkli, banner və paylaşım şəkilləri. Futlog sizin işinizə mülkiyyət iddia etmir, adınız və ya istifadəçi adınız müəllif kimi onunla birlikdə qalır.</p></div>
+          <div className="card"><b>Bizə verdiyiniz lisenziya</b><p>Saytı işlətmək üçün siz Futlog-a məzmununuzu Futlog-da və onun önizləmələrində (məsələn, paylaşım keçid kimi paylaşılanda) saxlamaq, göstərmək, ölçüsünü dəyişmək və yaymaq üçün pulsuz, qeyri-eksklüziv, ümumdünya lisenziyası verirsiniz. Bu lisenziya yalnız xidməti işlətmək üçündür və başqalarının artıq sitat gətirdiyi və ya paylaşdığı nüsxələr, həmçinin öz qrafiki üzrə müddəti bitən müntəzəm ehtiyat nüsxələr istisna olmaqla, məzmunu və ya hesabınızı sildiyiniz zaman başa çatır.</p></div>
+          <div className="card"><b>Başqalarının məzmunu</b><p>Digər üzvlər paylaşdıqlarının sahibidir. Qanunun icazə verdiyi qısa sitatlar istisna olmaqla, onların paylaşımlarını, rəylərini və ya şəkillərini icazəsiz başqa yerdə kopyalamayın. Yalnız özünüzün yaratdığınız və ya paylaşmaq hüququnuz olan şəkilləri, mətnləri və ya media faylları paylaşın, mənbə varsa onu göstərin.</p></div>
+          <div className="card"><b>Futbol adları, gerblər və loqolar</b><p>Komanda adları, klub gerbləri, turnir loqoları və oyunçu adları müvafiq sahiblərinə (klublara, liqalara, federasiyalara və hüquq sahiblərinə) məxsusdur. Onlar Futlog-da yalnız komandaları və matçları müəyyən etmək üçün göstərilir. Futlog müstəqil azarkeş layihəsidir və heç bir klub, liqa və ya idarəedici orqanla əlaqəli deyil, onlar tərəfindən sponsorluq olunmur və ya təsdiqlənmir.</p></div>
+          <div className="card"><b>Matç faktları və məlumatlar</b><p>Oyun cədvəli, tarixlər və yekun hesablar kimi faktlar heç kimə məxsus deyil. Onların bizim seçimimiz, düzülüşümüz və təsvirlərimiz, habelə üzərində olan qiymətlər və rəylər yuxarıda göstərildiyi kimi qorunur. Biz matç görüntülərini, yayım kadrlarını və şərhləri göstərmirik.</p></div>
+          <div className="card"><b>Müəllif hüquqları şikayətləri</b><p>Futlog-dakı hansısa məzmunun sizin işinizi kopyaladığını və ya hüquqlarınızı pozduğunu düşünürsünüzsə, məzmuna keçid, işinizin təsviri və əlaqə məlumatlarınızla birlikdə <a className="lnk" href="mailto:futlogcom@gmail.com">futlogcom@gmail.com</a> ünvanına yazın. Şikayətlərə operativ baxırıq, baxış zamanı məzmunu silə və ya deaktiv edə bilərik, təkrar pozuntu edənlərin hesablarını bağlaya bilərik.</p></div>
         </section>
 
         <section id="privacy">
-          <div className="sec-head"><h2>Privacy &amp; terms</h2></div>
-          <p>To create an account we store your name, username, email address and a securely hashed password (we never keep your password in readable form). We also store what you choose to post: your profile, ratings, comments, reviews, posts and pictures. We use a single sign-in cookie to keep you logged in, and we do not sell your personal data. Your email address is never shown publicly.</p>
-          <p>By using Futlog you agree to be respectful to other fans, to post only content you have the right to share, and not to post anything unlawful, abusive or misleading. We may remove content or accounts that break these rules. You can edit or delete your posts and profile at any time. To have your account and data removed, email us at the address in the contact box. This is a short summary and will be replaced with full terms before launch; this page is not legal advice.</p>
+          <div className="sec-head"><h2>Məxfilik və şərtlər</h2></div>
+          <p>Hesab yaratmaq üçün adınızı, istifadəçi adınızı, e-poçt ünvanınızı və təhlükəsiz şəkildə hash edilmiş parolunuzu saxlayırıq (parolunuzu heç vaxt oxuna bilən formada saxlamırıq). Həmçinin paylaşmağı seçdiyiniz məlumatları saxlayırıq: profiliniz, qiymətlər, şərhlər, rəylər, paylaşımlar və şəkillər. Sizi hesabda saxlamaq üçün tək giriş kukisindən istifadə edirik və şəxsi məlumatlarınızı satmırıq. E-poçt ünvanınız heç vaxt ictimai göstərilmir.</p>
+          <p>Futlog-dan istifadə etməklə siz digər azarkeşlərə hörmətlə yanaşmağa, yalnız paylaşmaq hüququnuz olan məzmunu paylaşmağa və qanunsuz, təhqiramiz və ya aldadıcı heç nə paylaşmamağa razılıq verirsiniz. Bu qaydaları pozan məzmunu və ya hesabları silə bilərik. Paylaşımlarınızı və profilinizi istənilən vaxt redaktə edə və ya silə bilərsiniz. Hesabınızın və məlumatlarınızın silinməsi üçün əlaqə qutusundakı ünvana yazın. Bu qısa xülasədir və buraxılışdan əvvəl tam şərtlərlə əvəz olunacaq; bu səhifə hüquqi məsləhət deyil.</p>
         </section>
       </div>
 
-      <aside className="info-side" id="contact" aria-label="Contact">
-        <div className="sec-head"><h2>Contact</h2></div>
-        <p>Questions, corrections or ideas? We read everything.</p>
+      <aside className="info-side" id="contact" aria-label="Əlaqə">
+        <div className="sec-head"><h2>Əlaqə</h2></div>
+        <p>Suallarınız, düzəlişləriniz və ya ideyalarınız var? Hamısını oxuyuruq.</p>
         <div className="card">
-          <b>Email</b>
+          <b>E-poçt</b>
           <p><a className="lnk" href="mailto:futlogcom@gmail.com">futlogcom@gmail.com</a></p>
         </div>
         <div className="card">
-          <b>Follow us</b>
+          <b>Bizi izləyin</b>
           <ul className="info-social">
             {SOCIAL.map(([name, href, label]) => (
               <li key={name}><span>{name}</span><a className="lnk" href={href} target="_blank" rel="noopener noreferrer">{label}</a></li>
             ))}
           </ul>
         </div>
-        <p className="muted">Reporting a mistake? Include a link to the match or post.</p>
+        <p className="muted">Xəta bildirirsiniz? Matça və ya paylaşıma keçid əlavə edin.</p>
       </aside>
     </main>
   );

@@ -45,8 +45,8 @@ export default function PostComposer({ onPosted, defaultTag = 0, defaultMatch })
     if (!files.length) return;
     if (!me) { openAuth('signin'); return; }
     const room = MAX_PICS - pics.length - working;
-    if (room <= 0) { setErr(`You can add up to ${MAX_PICS} pictures`); return; }
-    setErr(files.length > room ? `Only ${MAX_PICS} pictures fit in a post, the rest were skipped` : '');
+    if (room <= 0) { setErr(`Ən çox ${MAX_PICS} şəkil əlavə edə bilərsiniz`); return; }
+    setErr(files.length > room ? `Bir paylaşıma yalnız ${MAX_PICS} şəkil sığır, qalanları atlandı` : '');
     setWorking(w => w + Math.min(files.length, room));
     for (const f of files.slice(0, room)) {
       try {
@@ -89,8 +89,8 @@ export default function PostComposer({ onPosted, defaultTag = 0, defaultMatch })
       onDrop={e => { e.preventDefault(); setDrag(false); addFiles(e.dataTransfer.files); }}>
       <Avatar name={me?.name || '?'} src={me?.avatar} className="cmp-av" />
       <div className="cmp-main">
-        <textarea ref={ta} rows={2} value={text} aria-label="Write a post"
-          placeholder={me ? 'What’s happening in football?' : 'Sign in to share a thought on the game…'}
+        <textarea ref={ta} rows={2} value={text} aria-label="Paylaşım yaz"
+          placeholder={me ? 'Futbolda nələr baş verir?' : 'Oyun haqqında fikir bildirmək üçün daxil olun…'}
           onFocus={() => { if (!me) openAuth('signin'); }}
           onChange={e => { setText(e.target.value); setErr(''); }}
           onPaste={e => { const f = [...(e.clipboardData?.files || [])].filter(x => x.type.startsWith('image/')); if (f.length) { e.preventDefault(); addFiles(f); } }}
@@ -100,27 +100,27 @@ export default function PostComposer({ onPosted, defaultTag = 0, defaultMatch })
           <div className={`cmp-pics n${Math.min(pics.length + working, 4)}`}>
             {pics.map((p, i) => (
               <div className="cmp-pic" key={p.key}>
-                <img src={p.data} alt={p.alt || `Picture ${i + 1}`} />
-                <button type="button" className="cmp-rm" onClick={() => { setPics(l => l.filter((_, j) => j !== i)); setAltFor(-1); }} aria-label={`Remove picture ${i + 1}`}>✕</button>
+                <img src={p.data} alt={p.alt || `Şəkil ${i + 1}`} />
+                <button type="button" className="cmp-rm" onClick={() => { setPics(l => l.filter((_, j) => j !== i)); setAltFor(-1); }} aria-label={`${i + 1}-ci şəkli sil`}>✕</button>
                 <button type="button" className={`cmp-alt${p.alt ? ' set' : ''}`} onClick={() => setAltFor(altFor === i ? -1 : i)} aria-expanded={altFor === i}>{p.alt ? 'ALT ✓' : '+ ALT'}</button>
                 {altFor === i && (
-                  <input className="cmp-altin" autoFocus maxLength={200} value={p.alt} placeholder="Describe this picture for people who cannot see it"
-                    aria-label={`Description of picture ${i + 1}`}
+                  <input className="cmp-altin" autoFocus maxLength={200} value={p.alt} placeholder="Bu şəkli görə bilməyən insanlar üçün təsvir edin"
+                    aria-label={`${i + 1}-ci şəklin təsviri`}
                     onChange={e => setPics(l => l.map((x, j) => j === i ? { ...x, alt: e.target.value } : x))}
                     onKeyDown={e => { if (e.key === 'Enter') { e.preventDefault(); setAltFor(-1); } if (e.key === 'Escape') setAltFor(-1); }} />
                 )}
               </div>
             ))}
-            {Array.from({ length: working }, (_, i) => <div className="cmp-pic loading" key={'w' + i} aria-label="Preparing picture"><span /></div>)}
+            {Array.from({ length: working }, (_, i) => <div className="cmp-pic loading" key={'w' + i} aria-label="Şəkil hazırlanır"><span /></div>)}
           </div>
         )}
 
         {tagged && !tagOpen && (
-          <div className="cmp-chip"><span>⚽ {tagged.label || label(tagged)}</span><button type="button" onClick={() => setTag(0)} aria-label="Remove match tag">✕</button></div>
+          <div className="cmp-chip"><span>⚽ {tagged.label || label(tagged)}</span><button type="button" onClick={() => setTag(0)} aria-label="Matç işarəsini sil">✕</button></div>
         )}
         {tagOpen && (
-          <select className="cmp-tag" value={tag} onChange={e => { setTag(+e.target.value); setTagOpen(false); }} aria-label="Tag a match" autoFocus onBlur={() => setTagOpen(false)}>
-            <option value="0">No match tagged</option>
+          <select className="cmp-tag" value={tag} onChange={e => { setTag(+e.target.value); setTagOpen(false); }} aria-label="Matçı işarələ" autoFocus onBlur={() => setTagOpen(false)}>
+            <option value="0">Matç işarələnməyib</option>
             {matches.slice(0, 100).map(m => <option key={m.id} value={m.id}>{label(m)}</option>)}
           </select>
         )}
@@ -129,25 +129,25 @@ export default function PostComposer({ onPosted, defaultTag = 0, defaultMatch })
         <div className="cmp-bar">
           <div className="cmp-tools">
             <input ref={file} type="file" accept="image/jpeg,image/png,image/webp,image/gif" multiple hidden onChange={e => { addFiles(e.target.files); e.target.value = ''; }} />
-            <button type="button" title="Add pictures" aria-label="Add pictures" disabled={pics.length + working >= MAX_PICS} onClick={() => me ? file.current?.click() : openAuth('signin')}>{I.img}</button>
+            <button type="button" title="Şəkil əlavə et" aria-label="Şəkil əlavə et" disabled={pics.length + working >= MAX_PICS} onClick={() => me ? file.current?.click() : openAuth('signin')}>{I.img}</button>
             <span className="cmp-emoji" ref={emojiBox}>
-              <button type="button" title="Emoji" aria-label="Add emoji" aria-expanded={emojiOpen} onClick={() => setEmojiOpen(o => !o)}>{I.emoji}</button>
+              <button type="button" title="Emoji" aria-label="Emoji əlavə et" aria-expanded={emojiOpen} onClick={() => setEmojiOpen(o => !o)}>{I.emoji}</button>
               {emojiOpen && <div className="cmp-pop" role="menu">{EMOJI.map(x => <button key={x} type="button" role="menuitem" onClick={() => { insert(x); setEmojiOpen(false); }}>{x}</button>)}</div>}
             </span>
-            <button type="button" title="Tag a match" aria-label="Tag a match" className={tag ? 'on' : ''} onClick={() => setTagOpen(o => !o)}>{I.ball}</button>
+            <button type="button" title="Matçı işarələ" aria-label="Matçı işarələ" className={tag ? 'on' : ''} onClick={() => setTagOpen(o => !o)}>{I.ball}</button>
           </div>
           <div className="cmp-end">
             {text.length > 0 && (
-              <span className={`cmp-ring${warn ? ' warn' : ''}${over ? ' over' : ''}`} role="status" aria-label={`${left} characters left`}>
+              <span className={`cmp-ring${warn ? ' warn' : ''}${over ? ' over' : ''}`} role="status" aria-label={`${left} simvol qalıb`}>
                 <svg width="26" height="26" viewBox="0 0 26 26"><circle cx="13" cy="13" r="9" className="bg" /><circle cx="13" cy="13" r="9" className="fg" strokeDasharray={C} strokeDashoffset={C * (1 - used)} transform="rotate(-90 13 13)" /></svg>
                 {left <= 20 && <b>{left}</b>}
               </span>
             )}
-            <button type="submit" className="cmp-post" disabled={!canPost}>{busy ? 'Posting…' : 'Post'}</button>
+            <button type="submit" className="cmp-post" disabled={!canPost}>{busy ? 'Paylaşılır…' : 'Paylaş'}</button>
           </div>
         </div>
       </div>
-      {drag && <div className="cmp-drop">Drop pictures to add them</div>}
+      {drag && <div className="cmp-drop">Şəkilləri əlavə etmək üçün buraya buraxın</div>}
     </form>
   );
 }

@@ -11,11 +11,11 @@ const LIMIT = 1000;
 // GET /api/users/:handle?lite=1     -> profile + the ids the header / match page need (no lists, no activity)
 export async function GET(req, { params }) {
   const handle = cleanHandle((await params).handle);
-  if (!handle) return fail(404, 'No such user');
+  if (!handle) return fail(404, 'Belə istifadəçi yoxdur');
   const lite = new URL(req.url).searchParams.get('lite') === '1';
   try {
     const u = await findUser(handle);
-    if (!u) return fail(404, 'No such user');
+    if (!u) return fail(404, 'Belə istifadəçi yoxdur');
     if (lite) return json(await liteFor(u));
     const id = u.user_id;
     const viewer = await getSessionUser(), isOwner = !!viewer && String(viewer.user_id) === String(id);
@@ -57,10 +57,10 @@ export async function GET(req, { params }) {
 // Any field left out is unchanged; avatar/banner = null removes the image. Only the signed-in owner may do this.
 export async function PUT(req, { params }) {
   const handle = cleanHandle((await params).handle);
-  if (!handle) return fail(404, 'No such user');
+  if (!handle) return fail(404, 'Belə istifadəçi yoxdur');
   const auth = await authorize(req, handle); if (auth.res) return auth.res;
   const b = await readBody(req);
-  if (!b) return fail(400, 'Send a JSON body');
+  if (!b) return fail(400, 'JSON məzmunu göndərin');
 
   const sets = [], vals = [];
   const set = (col, v) => { vals.push(v); sets.push(`${col} = $${vals.length}`); };
@@ -68,30 +68,30 @@ export async function PUT(req, { params }) {
 
   if (b.name !== undefined) {
     const n = String(b.name ?? '').trim();
-    if (!n || n.length > 100) errors.name = 'Name is required (max 100 characters)'; else set('display_name', n);
+    if (!n || n.length > 100) errors.name = 'Ad tələb olunur (ən çox 100 simvol)'; else set('display_name', n);
   }
-  if (b.bio !== undefined) { const v = String(b.bio ?? '').trim(); v.length > 500 ? errors.bio = 'Bio is limited to 500 characters' : set('bio', v || null); }
-  if (b.location !== undefined) { const v = String(b.location ?? '').trim(); v.length > 100 ? errors.location = 'Location is limited to 100 characters' : set('location', v || null); }
+  if (b.bio !== undefined) { const v = String(b.bio ?? '').trim(); v.length > 500 ? errors.bio = 'Bioqrafiya 500 simvolla məhdudlaşır' : set('bio', v || null); }
+  if (b.location !== undefined) { const v = String(b.location ?? '').trim(); v.length > 100 ? errors.location = 'Yerləşmə 100 simvolla məhdudlaşır' : set('location', v || null); }
   if (b.favTeamId !== undefined) {
     const v = b.favTeamId === null || b.favTeamId === '' ? null : Number(b.favTeamId);
-    Number.isInteger(v) || v === null ? set('favourite_team_id', v) : errors.favTeamId = 'Unknown team';
+    Number.isInteger(v) || v === null ? set('favourite_team_id', v) : errors.favTeamId = 'Naməlum komanda';
   }
   if (b.bannerHue !== undefined) {
     const v = b.bannerHue === null ? null : Number(b.bannerHue);
-    v === null || (Number.isInteger(v) && v >= 0 && v < 360) ? set('banner_hue', v) : errors.bannerHue = 'Hue must be 0-359';
+    v === null || (Number.isInteger(v) && v >= 0 && v < 360) ? set('banner_hue', v) : errors.bannerHue = 'Rəng 0-359 arasında olmalıdır';
   }
-  if (b.notifyReplies !== undefined) { typeof b.notifyReplies === 'boolean' ? set('notify_replies', b.notifyReplies) : errors.notifyReplies = 'Must be on or off'; }
+  if (b.notifyReplies !== undefined) { typeof b.notifyReplies === 'boolean' ? set('notify_replies', b.notifyReplies) : errors.notifyReplies = 'Aktiv və ya deaktiv olmalıdır'; }
   for (const [key, col, max] of [['avatar', 'avatar_url', MAX_AVATAR], ['banner', 'banner_url', MAX_BANNER]]) {
     const r = checkImage(b[key], max);
-    if (r.error) errors[key] = `Image ${r.error}`; else if (!r.skip) set(col, r.value);
+    if (r.error) errors[key] = `Şəkil: ${r.error}`; else if (!r.skip) set(col, r.value);
   }
-  if (Object.keys(errors).length) return fail(400, 'Some fields are invalid', { fields: errors });
+  if (Object.keys(errors).length) return fail(400, 'Bəzi sahələr yanlışdır', { fields: errors });
 
   try {
     if (sets.length) {
       vals.push(handle);
       try { await query(`UPDATE users SET ${sets.join(', ')} WHERE handle = $${vals.length}`, vals); }
-      catch (err) { if (err.code === '23503') return fail(400, 'Some fields are invalid', { fields: { favTeamId: 'Unknown team' } }); throw err; }
+      catch (err) { if (err.code === '23503') return fail(400, 'Bəzi sahələr yanlışdır', { fields: { favTeamId: 'Naməlum komanda' } }); throw err; }
     }
     const u = await findUser(handle);
     return json({ user: ownerUser(u) });

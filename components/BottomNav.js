@@ -32,16 +32,16 @@ export default function BottomNav() {
     <Link key={h} href={h} className={on(h) ? 'on' : undefined} aria-label={label} aria-current={on(h) ? 'page' : undefined}><Icon /></Link>
   );
   return (
-    <nav className="bnav" aria-label="Main">
-      {tab('/matches', 'Matches', Matches)}
-      {tab('/feed', 'Feed', Feed)}
-      <Link href="/feed" className="plus" aria-label="Write a post"><span><Plus /></span></Link>
-      {tab('/predictions', 'Predictions', Predict)}
+    <nav className="bnav" aria-label="Əsas">
+      {tab('/matches', 'Matçlar', Matches)}
+      {tab('/feed', 'Lent', Feed)}
+      <Link href="/feed" className="plus" aria-label="Paylaşım yaz"><span><Plus /></span></Link>
+      {tab('/predictions', 'Proqnozlar', Predict)}
       {me
-        ? <Link href={`/profile/${me.handle}`} className={`me${mine ? ' on' : ''}`} aria-label="Your profile" aria-current={mine ? 'page' : undefined}>
+        ? <Link href={`/profile/${me.handle}`} className={`me${mine ? ' on' : ''}`} aria-label="Profiliniz" aria-current={mine ? 'page' : undefined}>
             {me.avatar ? <img src={me.avatar} alt="" width="28" height="28" decoding="async" /> : <span className="me-ph"><Person /></span>}
           </Link>
-        : <button type="button" className="me" aria-label="Sign in" disabled={!meReady} onClick={() => openAuth('signin')}><span className="me-ph"><Person /></span></button>}
+        : <button type="button" className="me" aria-label="Daxil ol" disabled={!meReady} onClick={() => openAuth('signin')}><span className="me-ph"><Person /></span></button>}
     </nav>
   );
 }

@@ -19,9 +19,9 @@ export default function ThemeToggle() {
   useEffect(() => setT(document.documentElement.getAttribute('data-theme') === 'light' ? 'light' : 'dark'), []);
   const pick = v => { setT(v); applyTheme(v); try { localStorage.setItem('futlog-theme', v); } catch {} };
   return (
-    <div className="theme-switch" role="group" aria-label="Colour theme">
+    <div className="theme-switch" role="group" aria-label="Rəng teması">
       {['dark', 'light'].map(v => (
-        <button key={v} type="button" aria-pressed={t === v} onClick={() => pick(v)}>{ICON[v]}{v === 'dark' ? 'Dark' : 'Light'}</button>
+        <button key={v} type="button" aria-pressed={t === v} onClick={() => pick(v)}>{ICON[v]}{v === 'dark' ? 'Tünd' : 'Açıq'}</button>
       ))}
     </div>
   );

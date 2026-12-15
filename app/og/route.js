@@ -6,7 +6,7 @@ export const runtime = 'nodejs';
 // GET /og?title=...&sub=...   -> a 1200x630 branded share card (used for the home page, profiles, and searches)
 export async function GET(req) {
   const sp = new URL(req.url).searchParams;
-  const title = clipText(sp.get('title') || 'Futlog', 90), sub = clipText(sp.get('sub') || 'Log, rate and revisit the football matches you watch.', 140);
+  const title = clipText(sp.get('title') || 'Futlog', 90), sub = clipText(sp.get('sub') || 'İzlədiyiniz futbol matçlarını qeyd edin, qiymətləndirin və yenidən xatırlayın.', 140);
   const big = title.length > 48 ? 56 : title.length > 28 ? 70 : 88;
   return new ImageResponse((
     <div style={{ width: '100%', height: '100%', display: 'flex', flexDirection: 'column', justifyContent: 'space-between', padding: 70, color: '#fff',

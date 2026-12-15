@@ -11,7 +11,7 @@ import { searchMatches } from '@/lib/matchsearch';
 import { fmt, profileHref, uniq } from '@/lib/util';
 
 const CAP = 120, PAGE = 20, PREVIEW = 4;
-const TABS = [['all', 'All'], ['matches', 'Matches'], ['people', 'People'], ['posts', 'Posts']];
+const TABS = [['all', 'Hamısı'], ['matches', 'Matçlar'], ['people', 'İnsanlar'], ['posts', 'Paylaşımlar']];
 const REMOTE = ['people', 'posts'];
 
 const Mark = ({ text, words }) => words.length ? highlightParts(text, words).map((p, i) => p.hit ? <mark key={i}>{p.t}</mark> : p.t) : text;
@@ -24,7 +24,7 @@ function PersonRow({ p, words }) {
         <Avatar name={p.name} src={p.avatar} className="sr-av" size={48} />
         <span>
           <b><Mark text={p.name} words={words} /></b>
-          <small>@<Mark text={p.handle} words={words} /> · {fmt(p.followers)} follower{p.followers === 1 ? '' : 's'}</small>
+          <small>@<Mark text={p.handle} words={words} /> · {fmt(p.followers)} izləyici</small>
           {p.bio ? <em><Mark text={p.bio} words={words} /></em> : null}
         </span>
       </Link>
@@ -44,7 +44,7 @@ export default function SearchView() {
   // put the searched words in the browser tab title as soon as a search is entered
   useEffect(() => {
     const prev = document.title;
-    document.title = q.trim() ? `${q.trim()} · Search · Futlog` : 'Search · Futlog';
+    document.title = q.trim() ? `${q.trim()} · Axtarış · Futlog` : 'Axtarış · Futlog';
     return () => { document.title = prev; };
   }, [q]);
 
@@ -99,7 +99,7 @@ export default function SearchView() {
       {body}
     </section>
   );
-  const seeAll = (t, n, shown) => n > shown ? <button className="sr-all" onClick={() => nav({ type: t })}>See all {n.toLocaleString()}</button> : null;
+  const seeAll = (t, n, shown) => n > shown ? <button className="sr-all" onClick={() => nav({ type: t })}>Hamısına bax ({n.toLocaleString('az-AZ')})</button> : null;
 
   const peopleList = it => it?.length ? <div className="sr-list">{it.map(p => <PersonRow key={p.handle} p={p} words={words} />)}</div> : null;
   const postList = it => it?.length ? <div>{it.map(p => (
@@ -108,32 +108,32 @@ export default function SearchView() {
   const matchGrid = (list, cap) => list.length ? (
     <>
       <div className="match-grid">{list.slice(0, cap).map(m => <MatchCard key={m.id} m={m} />)}</div>
-      {list.length > cap && type === 'matches' && <p className="empty" style={{ gridColumn: '1/-1' }}>Showing the best {cap} of {list.length} matches. Add a team, league or season to narrow it down.</p>}
+      {list.length > cap && type === 'matches' && <p className="empty" style={{ gridColumn: '1/-1' }}>{list.length} matçdan ən uyğun {cap} göstərilir. Daraltmaq üçün komanda, liqa və ya mövsüm əlavə edin.</p>}
     </>
   ) : null;
 
   const filters = (
     <div className="filters">
-      <select aria-label="League" value={league} onChange={e => nav({ league: e.target.value })}><option value="">League</option>{uniq(d.matches, 'comp').map(v => <option key={v}>{v}</option>)}</select>
-      <select aria-label="Season" value={season} onChange={e => nav({ season: e.target.value })}><option value="">Season</option>{uniq(d.matches, 'season').map(v => <option key={v}>{v}</option>)}</select>
+      <select aria-label="Liqa" value={league} onChange={e => nav({ league: e.target.value })}><option value="">Liqa</option>{uniq(d.matches, 'comp').map(v => <option key={v}>{v}</option>)}</select>
+      <select aria-label="Mövsüm" value={season} onChange={e => nav({ season: e.target.value })}><option value="">Mövsüm</option>{uniq(d.matches, 'season').map(v => <option key={v}>{v}</option>)}</select>
     </div>
   );
 
   let content;
   if (type === 'all') {
     const parts = [
-      ['people', 'People', peopleList(data.people?.items), seeAll('people', data.people?.total, PREVIEW)],
-      ['matches', 'Matches', matchGrid(ms, 6), seeAll('matches', msAll.length, 6)],
-      ['posts', 'Posts', postList(data.posts?.items), seeAll('posts', data.posts?.total, PREVIEW)],
+      ['people', 'İnsanlar', peopleList(data.people?.items), seeAll('people', data.people?.total, PREVIEW)],
+      ['matches', 'Matçlar', matchGrid(ms, 6), seeAll('matches', msAll.length, 6)],
+      ['posts', 'Paylaşımlar', postList(data.posts?.items), seeAll('posts', data.posts?.total, PREVIEW)],
     ];
     if (q.trim().startsWith('#')) parts.unshift(parts.splice(2, 1)[0]);       // a #hashtag is a search for posts first
     content = parts.map(([k, t, body, more]) => section(k, t, body, more));
   } else if (type === 'matches') {
-    content = section('m', `Matches${msAll.length ? ` (${msAll.length.toLocaleString()})` : ''}`, matchGrid(ms, CAP), filters);
+    content = section('m', `Matçlar${msAll.length ? ` (${msAll.length.toLocaleString('az-AZ')})` : ''}`, matchGrid(ms, CAP), filters);
   } else {
     const cur = data[type], body = { people: peopleList, posts: postList }[type](cur?.items);
     content = section(type, TABS.find(t => t[0] === type)[1], body && (
-      <>{body}{cur.items.length < cur.total && <p className="sr-more"><button className="btn" onClick={loadMore} disabled={more}>{more ? 'Loading…' : `Show more (${cur.total - cur.items.length} left)`}</button></p>}</>
+      <>{body}{cur.items.length < cur.total && <p className="sr-more"><button className="btn" onClick={loadMore} disabled={more}>{more ? 'Yüklənir…' : `Daha çox göstər (${cur.total - cur.items.length} qalıb)`}</button></p>}</>
     ));
   }
   const noneHere = type === 'all' ? nothing : !loading && !err && (type === 'matches' ? ms.length === 0 : !data[type]?.items.length);
@@ -141,22 +141,22 @@ export default function SearchView() {
   return (
     <main className="results" id="results">
       <div className="sec-head sr-head">
-        <h2>{q ? <>Search results for: <em>{q}</em></> : 'Browse everything'}</h2>
+        <h2>{q ? <>Axtarış nəticələri: <em>{q}</em></> : 'Hamısına göz at'}</h2>
       </div>
-      <div className="sr-tabs" role="tablist" aria-label="Result type">
+      <div className="sr-tabs" role="tablist" aria-label="Nəticə növü">
         {TABS.map(([v, l]) => <button key={v} role="tab" aria-selected={type === v} onClick={() => nav({ type: v })}>{l}{count(v)}</button>)}
       </div>
-      {err && <p className="pf-note" role="alert">Search failed: {err}</p>}
-      {loading && !Object.keys(data).length && type !== 'matches' && <p className="empty">Searching…</p>}
+      {err && <p className="pf-note" role="alert">Axtarış alınmadı: {err}</p>}
+      {loading && !Object.keys(data).length && type !== 'matches' && <p className="empty">Axtarılır…</p>}
       {content}
       {noneHere && (
         <div className="empty">
-          <p>Nothing found for “{q}”{type !== 'all' ? ` in ${TABS.find(t => t[0] === type)[1].toLowerCase()}` : ''}{league || season ? ' with these filters' : ''}.</p>
+          <p>“{q}” üçün{type !== 'all' ? ` ${TABS.find(t => t[0] === type)[1].toLowerCase()} bölməsində` : ''}{league || season ? ' bu filtrlərlə' : ''} heç nə tapılmadı.</p>
           <ul className="sr-tips">
-            <li>Check the spelling, or try fewer words.</li>
-            <li>Try a team (“{d.matches[0] ? d.T[d.matches[0].h].short : 'Belgrano'}”), a person’s name or @handle, or a #hashtag.</li>
-            {type !== 'all' && <li><button className="sr-all" onClick={() => nav({ type: 'all' })}>Search everything instead</button></li>}
-            {(league || season) && <li><button className="sr-all" onClick={() => nav({ league: '', season: '' })}>Clear the filters</button></li>}
+            <li>Yazılışı yoxlayın və ya daha az söz sınayın.</li>
+            <li>Komanda (“{d.matches[0] ? d.T[d.matches[0].h].short : 'Belgrano'}”), şəxsin adı və ya @istifadəçi adı, yaxud #heştaq sınayın.</li>
+            {type !== 'all' && <li><button className="sr-all" onClick={() => nav({ type: 'all' })}>Əvəzinə hamısında axtar</button></li>}
+            {(league || season) && <li><button className="sr-all" onClick={() => nav({ league: '', season: '' })}>Filtrləri təmizlə</button></li>}
           </ul>
         </div>
       )}

@@ -46,10 +46,10 @@ export default function Header() {
     <header className={`topbar${away && !menu ? ' away' : ''}${scrolled ? ' scrolled' : ''}`} ref={bar}>
       <Logo />
       <Suspense fallback={<div className="search" />}><SearchBox /></Suspense>
-      <nav className="nav">{[['/matches', 'Matches'], ['/feed', 'Feed'], ['/predictions', 'Predictions']].map(([h, t]) => <Link key={h} href={h} className={on(h) ? 'on' : undefined} aria-current={on(h) ? 'page' : undefined}>{t}</Link>)}</nav><Link className="nav-write" href="/write"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M12 20h9" /><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4z" /></svg>Write</Link>
+      <nav className="nav">{[['/matches', 'Matçlar'], ['/feed', 'Lent'], ['/predictions', 'Proqnozlar']].map(([h, t]) => <Link key={h} href={h} className={on(h) ? 'on' : undefined} aria-current={on(h) ? 'page' : undefined}>{t}</Link>)}</nav><Link className="nav-write" href="/write"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M12 20h9" /><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4z" /></svg>Yaz</Link>
       {!meReady ? <span className="avatar-btn ph" aria-hidden="true" /> : me ? (
         <div className="acct" ref={box}>
-          <button className="avatar-btn" aria-label="Account menu" aria-haspopup="menu" aria-expanded={menu} title={me.name} onClick={() => setMenu(m => !m)}>
+          <button className="avatar-btn" aria-label="Hesab menyusu" aria-haspopup="menu" aria-expanded={menu} title={me.name} onClick={() => setMenu(m => !m)}>
             {me.avatar
               ? <img src={me.avatar} alt="" width="25" height="25" decoding="async" />
               : <svg width="14" height="14" viewBox="0 0 24 24" fill="#1b1a3d"><circle cx="12" cy="8" r="4.5" /><path d="M3 21c0-5 4-7 9-7s9 2 9 7z" /></svg>}
@@ -57,16 +57,16 @@ export default function Header() {
           {menu && (
             <div className="acct-menu" role="menu">
               <div className="acct-who"><b>{me.name}</b><small>@{me.handle}</small></div>
-              <Link role="menuitem" href={`/profile/${me.handle}`} onClick={() => setMenu(false)}>Your profile</Link>
-              <Link role="menuitem" href="/feed" onClick={() => setMenu(false)}>Write a post</Link>
-              <Link role="menuitem" href={`/profile/${me.handle}?tab=posts`} onClick={() => setMenu(false)}>Your posts</Link>
-              <Link role="menuitem" href="/settings" onClick={() => setMenu(false)}>Settings</Link>
-              <button role="menuitem" onClick={async () => { setMenu(false); await signOut(); router.refresh(); }}>Sign out</button>
+              <Link role="menuitem" href={`/profile/${me.handle}`} onClick={() => setMenu(false)}>Profiliniz</Link>
+              <Link role="menuitem" href="/feed" onClick={() => setMenu(false)}>Paylaşım yaz</Link>
+              <Link role="menuitem" href={`/profile/${me.handle}?tab=posts`} onClick={() => setMenu(false)}>Paylaşımlarınız</Link>
+              <Link role="menuitem" href="/settings" onClick={() => setMenu(false)}>Ayarlar</Link>
+              <button role="menuitem" onClick={async () => { setMenu(false); await signOut(); router.refresh(); }}>Çıxış</button>
             </div>
           )}
         </div>
       ) : (
-        <button className="signin-btn" onClick={() => openAuth('signin')}>Sign in</button>
+        <button className="signin-btn" onClick={() => openAuth('signin')}>Daxil ol</button>
       )}
     </header>
   );

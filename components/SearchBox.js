@@ -45,11 +45,11 @@ export default function SearchBox() {
   const teams = useMemo(() => d.status === 'ready' && q ? searchTeams(d.TL, q, 3) : [], [d.status, d.TL, q]);
   const fresh = remote.q === q;                      // do the server rows belong to what is typed now?
   const rows = useMemo(() => {
-    if (!q) return recent.map(r => ({ key: 'r' + r, group: 'Recent searches', href: href(r), label: r, kind: 'recent' }));
+    if (!q) return recent.map(r => ({ key: 'r' + r, group: 'Son axtarışlar', href: href(r), label: r, kind: 'recent' }));
     return [
-      ...teams.map(t => ({ key: 't' + t.id, group: 'Teams', href: href(t.n, 'matches'), label: t.n, kind: 'team', t })),
-      ...(fresh ? remote.people.map(p => ({ key: 'p' + p.handle, group: 'People', href: profileHref(p.handle), label: p.name, sub: '@' + p.handle, kind: 'person', p })) : []),
-      ...(fresh ? remote.posts.map(x => ({ key: 'x' + x.id, group: 'Posts', href: postPath(x.id, x.body), label: x.body.length > 80 ? x.body.slice(0, 79).trimEnd() + '…' : x.body || 'Picture', sub: 'by ' + x.author, kind: 'post' })) : []),
+      ...teams.map(t => ({ key: 't' + t.id, group: 'Komandalar', href: href(t.n, 'matches'), label: t.n, kind: 'team', t })),
+      ...(fresh ? remote.people.map(p => ({ key: 'p' + p.handle, group: 'İnsanlar', href: profileHref(p.handle), label: p.name, sub: '@' + p.handle, kind: 'person', p })) : []),
+      ...(fresh ? remote.posts.map(x => ({ key: 'x' + x.id, group: 'Paylaşımlar', href: postPath(x.id, x.body), label: x.body.length > 80 ? x.body.slice(0, 79).trimEnd() + '…' : x.body || 'Şəkil', sub: x.author + ' tərəfindən', kind: 'post' })) : []),
     ];
   }, [q, recent, teams, remote, fresh]);
   useEffect(() => setAct(-1), [rows.length, q]);
@@ -68,13 +68,13 @@ export default function SearchBox() {
   let last = '';
   return (
     <form className="search" role="search" onSubmit={submit} ref={box}>
-      <input type="search" name="q" value={v} autoComplete="off" spellCheck="false" placeholder="Search matches, people, posts"
-        aria-label="Search Futlog" role="combobox" aria-expanded={!!show} aria-controls="sb-list" aria-autocomplete="list" aria-activedescendant={act >= 0 ? 'sb-' + act : undefined}
+      <input type="search" name="q" value={v} autoComplete="off" spellCheck="false" placeholder="Matç, insan, paylaşım axtar"
+        aria-label="Futlog-da axtar" role="combobox" aria-expanded={!!show} aria-controls="sb-list" aria-autocomplete="list" aria-activedescendant={act >= 0 ? 'sb-' + act : undefined}
         onChange={e => { setV(e.target.value); setOpen(true); }} onFocus={() => { setRecent(readRecent()); setOpen(true); }} onKeyDown={key} />
-      <button type="submit" aria-label="Search"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="3"><circle cx="11" cy="11" r="7" /><path d="M20 20l-4-4" /></svg></button>
+      <button type="submit" aria-label="Axtar"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="3"><circle cx="11" cy="11" r="7" /><path d="M20 20l-4-4" /></svg></button>
       {show && (
         <div className="sb-pop" id="sb-list" role="listbox" onMouseDown={e => e.preventDefault()}>
-          {q && <Link role="option" id="sb-all" aria-selected={false} className="sb-row sb-all" href={href(q)} onClick={e => { e.preventDefault(); go(href(q), q); }}><span className="sb-ico">⌕</span><span>Search for <b>“{q}”</b></span></Link>}
+          {q && <Link role="option" id="sb-all" aria-selected={false} className="sb-row sb-all" href={href(q)} onClick={e => { e.preventDefault(); go(href(q), q); }}><span className="sb-ico">⌕</span><span><b>“{q}”</b> üçün axtar</span></Link>}
           {rows.map((r, i) => {
             const head = r.group !== last ? (last = r.group) : null;
             return (
@@ -88,7 +88,7 @@ export default function SearchBox() {
               </div>
             );
           })}
-          {q && !fresh && <div className="sb-note">Searching…</div>}
+          {q && !fresh && <div className="sb-note">Axtarılır…</div>}
         </div>
       )}
     </form>
