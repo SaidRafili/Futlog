@@ -81,7 +81,7 @@ button{font:inherit;color:inherit}
 /* match poster card */
 .match-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(140px,1fr));gap:var(--gap)}
 .match-grid-fill{grid-template-columns:repeat(auto-fit,minmax(140px,1fr))}
-.match{display:flex;flex-direction:column;aspect-ratio:5/7;background:var(--panel);overflow:hidden;position:relative}
+.match{display:flex;flex-direction:column;background:var(--panel);overflow:hidden;position:relative}
 .match:hover,.match:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
 .m-top{display:flex;justify-content:space-between;background:var(--accent);color:var(--on-accent);font-size:9px;font-weight:600;padding:2px 5px}
 .m-photo{flex:1;background:
@@ -1579,3 +1579,9 @@ html .lg-wrap .lg-pill:hover,html .lg-wrap .lg-pill:focus-visible{background:#ff
 .mp-reviews .rv-meta{color:var(--muted);font-size:.85rem;margin:0 0 8px}
 .mp-reviews .rv-meta b{color:var(--accent)}
 .mp-reviews .rv-body{margin:0;line-height:1.6;white-space:pre-line}
+
+/* ---- compact match card: league + season, crests + score, date. No stadium photo, no fixed poster ratio ---- */
+.match{aspect-ratio:auto}
+.m-photo{display:none}
+.m-date{display:block;text-align:center;font-size:clamp(8px,6.4cqw,10px);font-weight:500;letter-spacing:.05em;color:var(--muted);padding:3px 4px 4px;line-height:1.2;background:var(--panel)}
+.m-score{height:clamp(30px,24cqw,40px)}
