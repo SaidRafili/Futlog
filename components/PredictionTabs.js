@@ -2,8 +2,8 @@
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
 
-// Navigation inside the Predictions area: the games you can pick, and the all-time statistics leaderboard.
-const TABS = [['/predictions', 'Oyunlar'], ['/predictions/stats', 'Statistika']];
+// Navigation inside the Predictions area: the games you can pick, every finished week's top 10, and the all-time statistics leaderboard.
+const TABS = [['/predictions', 'Oyunlar'], ['/predictions/weeks', 'Həftənin qalibləri'], ['/predictions/stats', 'Statistika']];
 
 export default function PredictionTabs() {
   const path = (usePathname() || '').replace(/\/$/, '');

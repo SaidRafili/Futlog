@@ -1585,3 +1585,7 @@ html .lg-wrap .lg-pill:hover,html .lg-wrap .lg-pill:focus-visible{background:#ff
 .m-photo{display:none}
 .m-date{display:block;text-align:center;font-size:clamp(8px,6.4cqw,10px);font-weight:500;letter-spacing:.05em;color:var(--muted);padding:3px 4px 4px;line-height:1.2;background:var(--panel)}
 .m-score{height:clamp(30px,24cqw,40px)}
+
+/* ---- /predictions/weeks: one collapsible top-10 box per finished week ---- */
+.pw-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:var(--gap);align-items:start;margin-top:16px}
+.pw-week{min-width:0}

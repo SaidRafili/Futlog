@@ -6,18 +6,13 @@ import { Avatar } from '../ui';
 import PredictionTabs from '../PredictionTabs';
 import { FINISHED, leagueName } from '@/lib/data';
 import { sendJSON } from '@/lib/profile';
-import { profileHref } from '@/lib/util';
+import { WEEKDAYS_SHORT, dateText, profileHref, weekRange } from '@/lib/util';
 import { MAX_NOTE, WEEK_OFFSET_HOURS, WEEK_ZONE, outcomeOf, prevWeekStart, weekEnd, weekStart } from '@/lib/predictions';
 
 const PAGE = 30;
-const range = (a, b) => {            // "23 – 29 Nov" (b is exclusive, so show the day before)
-  const sh = WEEK_OFFSET_HOURS * 3600000;                         // show the dates as they are in the week zone
-  const f = (t, o) => new Date(t + sh).toLocaleDateString('az-AZ', { timeZone: 'UTC', ...o });
-  const last = b - 86400000;
-  return `${f(a, { day: 'numeric' })} – ${f(last, { day: 'numeric', month: 'short' })}`;
-};
-const dayLabel = ts => new Date(ts).toLocaleDateString('az-AZ', { weekday: 'short', day: 'numeric', month: 'short' });
-const clock = ts => new Date(ts).toLocaleTimeString('az-AZ', { hour: '2-digit', minute: '2-digit', hour12: false });
+const range = (a, b) => weekRange(a, b, { offsetHours: WEEK_OFFSET_HOURS });   // "14 – 20 Dek"
+const dayLabel = ts => `${WEEKDAYS_SHORT[new Date(ts).getDay()]}, ${dateText(ts)}`;   // "Baz, 20 Dek"
+const clock = ts => { const d = new Date(ts); return String(d.getHours()).padStart(2, '0') + ':' + String(d.getMinutes()).padStart(2, '0'); };
 
 export default function PredictionsView() {
   const d = useData();
