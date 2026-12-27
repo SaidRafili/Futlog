@@ -6,6 +6,7 @@ import { Avatar } from '../ui';
 import PredictionTabs from '../PredictionTabs';
 import { FINISHED, leagueName } from '@/lib/data';
 import { sendJSON } from '@/lib/profile';
+import { leagueRank } from '@/lib/leagues';
 import { WEEKDAYS_SHORT, dateText, profileHref, weekRange } from '@/lib/util';
 import { MAX_NOTE, WEEK_OFFSET_HOURS, WEEK_ZONE, outcomeOf, prevWeekStart, weekEnd, weekStart } from '@/lib/predictions';
 
@@ -45,9 +46,10 @@ function PredictionsPage() {
     .filter(f => f.ts >= ws && f.ts < we)
     .map(f => ({ ...f, home: T[teamMap.get(f.h)], away: T[teamMap.get(f.a)] }))
     .filter(g => g.home && g.away && g.home !== g.away)
-    .sort((x, y) => x.ts - y.ts || x.id - y.id), [fixtures, T, teamMap, ws, we]);
+    .sort((x, y) => new Date(x.ts).setHours(0, 0, 0, 0) - new Date(y.ts).setHours(0, 0, 0, 0)     // by day, then league, then kick-off
+      || leagueRank(x.leagueId) - leagueRank(y.leagueId) || x.ts - y.ts || x.id - y.id), [fixtures, T, teamMap, ws, we]);
 
-  const leagues = useMemo(() => [...new Set(games.map(g => g.leagueId))].sort((a, b) => leagueName(a).localeCompare(leagueName(b))), [games]);
+  const leagues = useMemo(() => [...new Set(games.map(g => g.leagueId))].sort((a, b) => leagueRank(a) - leagueRank(b)), [games]);
   const shown = games.filter(g => !league || g.leagueId === league);
   const isOpen = g => g.ts > now && !FINISHED.has(g.status);
   const upcoming = shown.filter(isOpen), closed = shown.filter(g => !isOpen(g));

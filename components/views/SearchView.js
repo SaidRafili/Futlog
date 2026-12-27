@@ -7,6 +7,7 @@ import MatchCard from '../MatchCard';
 import PostCard from '../PostCard';
 import { Avatar, FollowButton } from '../ui';
 import { highlightParts, tokens } from '@/lib/fold';
+import { leagueRank } from '@/lib/leagues';
 import { searchMatches } from '@/lib/matchsearch';
 import { fmt, profileHref, uniq } from '@/lib/util';
 
@@ -114,7 +115,7 @@ export default function SearchView() {
 
   const filters = (
     <div className="filters">
-      <select aria-label="Liqa" value={league} onChange={e => nav({ league: e.target.value })}><option value="">Liqa</option>{uniq(d.matches, 'comp').map(v => <option key={v}>{v}</option>)}</select>
+      <select aria-label="Liqa" value={league} onChange={e => nav({ league: e.target.value })}><option value="">Liqa</option>{[...new Set([...d.matches].sort((a, b) => leagueRank(a.leagueId) - leagueRank(b.leagueId)).map(m => m.comp))].map(v => <option key={v}>{v}</option>)}</select>
       <select aria-label="Mövsüm" value={season} onChange={e => nav({ season: e.target.value })}><option value="">Mövsüm</option>{uniq(d.matches, 'season').map(v => <option key={v}>{v}</option>)}</select>
     </div>
   );

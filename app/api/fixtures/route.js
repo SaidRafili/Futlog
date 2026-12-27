@@ -1,4 +1,5 @@
 import { query } from '@/lib/db';
+import { SHOWN_IDS } from '@/lib/leagues';
 
 export const dynamic = 'force-dynamic';
 export const runtime = 'nodejs';
@@ -84,9 +85,10 @@ export async function GET() {
              "homeTeamShootoutScore", "awayTeamShootoutScore", "statusId", season,
              "homeTeamName", "awayTeamName"
         FROM f
+       WHERE "leagueId" = ANY($1::int[])
        ORDER BY ts DESC NULLS LAST, "eventId" DESC`;
 
-    const { rows } = await query(sql);
+    const { rows } = await query(sql, [SHOWN_IDS]);
     return Response.json(rows);
   } catch (err) {
     console.error('GET /api/fixtures failed:', err);

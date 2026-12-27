@@ -4,6 +4,7 @@ import { usePathname, useRouter, useSearchParams } from 'next/navigation';
 import { useData } from '../DataProvider';
 import MatchCard from '../MatchCard';
 import { fold } from '@/lib/fold';
+import { leagueRank } from '@/lib/leagues';
 
 const STEP = 100;
 
@@ -36,7 +37,7 @@ export default function MatchesView() {
   const leagues = useMemo(() => {
     const m = new Map();
     for (const x of all) { const l = m.get(x.leagueId) || { id: String(x.leagueId), name: x.comp, n: 0 }; l.n++; m.set(x.leagueId, l); }
-    return [...m.values()].sort((a, b) => a.name.localeCompare(b.name));
+    return [...m.values()].sort((a, b) => leagueRank(a.id) - leagueRank(b.id));
   }, [all]);
   const seasons = useMemo(() => {                              // seasons of the chosen league (or of every league), newest first
     const s = new Set();

@@ -4,6 +4,7 @@ import { useEffect, useMemo, useRef, useState } from 'react';
 import { useData } from '../DataProvider';
 import MatchCard from '../MatchCard';
 import PostCard from '../PostCard';
+import { leagueRank } from '@/lib/leagues';
 import { newSeed } from '@/lib/shuffle';
 import { postPath } from '@/lib/slug';
 import { timeAgo } from '@/lib/util';
@@ -42,7 +43,7 @@ function usePhone() {
   return phone;
 }
 
-// One pill per league, busiest first. Clicking it opens the matches page with only that league's games (newest first).
+// One pill per league, in the order of lib/leagues.js. Clicking it opens the matches page with only that league's games (newest first).
 function LeaguePills({ matches }) {
   const leagues = useMemo(() => {
     const m = new Map();
@@ -50,7 +51,7 @@ function LeaguePills({ matches }) {
       const l = m.get(x.leagueId) || { id: x.leagueId, name: x.comp, logo: x.leagueLogo, n: 0 };
       l.n++; if (!l.logo && x.leagueLogo) l.logo = x.leagueLogo; m.set(x.leagueId, l);
     }
-    return [...m.values()].sort((x, y) => y.n - x.n || x.name.localeCompare(y.name)).slice(0, 12);
+    return [...m.values()].sort((x, y) => leagueRank(x.id) - leagueRank(y.id));
   }, [matches]);
   const ref = useRef(null);
   const [edge, setEdge] = useState({ left: false, right: false });   // is there more content hidden on that side?
@@ -110,7 +111,13 @@ export default function HomeView() {
   const phone = usePhone();
   const MATCH_ROWS = phone ? 2 : 1;                       // desktop / tablet: one row; phone: 2 columns x 2 rows = 4 matches (always whole rows)
   const want = Math.min(ready ? d.matches.length : 0, cols * MATCH_ROWS);
-  const shownMatches = ready ? d.matches.slice(0, want >= cols ? want - (want % cols) : want) : [];
+  // the last 7 days of results come first, ordered by league (Azerbaijan first), then everything older
+  const weekAgo = ready && d.matches.length ? d.matches[0].ts - 7 * 86400000 : 0;
+  const featured = ready ? [
+    ...d.matches.filter(m => m.ts >= weekAgo).sort((a, b) => leagueRank(a.leagueId) - leagueRank(b.leagueId) || b.ts - a.ts),
+    ...d.matches.filter(m => m.ts < weekAgo),
+  ] : [];
+  const shownMatches = featured.slice(0, want >= cols ? want - (want % cols) : want);
 
   // everything below comes from PostgreSQL; re-read after sign-in so the "liked" hearts are right
   useEffect(() => {
