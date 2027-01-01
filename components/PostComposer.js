@@ -18,7 +18,7 @@ const I = {
 // a character ring and a Post button. onPosted(post) gets the saved post (text and/or pictures are saved by POST /api/posts).
 // defaultMatch = the tagged match as a self-contained object (server pages have it before the global data has loaded)
 export default function PostComposer({ onPosted, defaultTag = 0, defaultMatch }) {
-  const { me, matches = [], label, openAuth, byId } = useData();
+  const { me, meReady, matches = [], label, openAuth, byId } = useData();
   const [text, setText] = useState(''), [pics, setPics] = useState([]), [tag, setTag] = useState(defaultTag);
   const [tagOpen, setTagOpen] = useState(false), [emojiOpen, setEmojiOpen] = useState(false), [altFor, setAltFor] = useState(-1);
   const [busy, setBusy] = useState(false), [working, setWorking] = useState(0), [err, setErr] = useState(''), [drag, setDrag] = useState(false);
@@ -91,10 +91,16 @@ export default function PostComposer({ onPosted, defaultTag = 0, defaultMatch })
       <div className="cmp-main">
         <textarea ref={ta} rows={2} value={text} aria-label="Paylaşım yaz"
           placeholder={me ? 'Futbolda nələr baş verir?' : 'Oyun haqqında fikir bildirmək üçün daxil olun…'}
-          onFocus={() => { if (!me) openAuth('signin'); }}
+          // open the popup on tap / click / Enter, never on focus: closing a <dialog> gives focus back to this box, which would reopen it
+          readOnly={meReady && !me}
+          onClick={() => { if (meReady && !me) openAuth('signin'); }}
           onChange={e => { setText(e.target.value); setErr(''); }}
           onPaste={e => { const f = [...(e.clipboardData?.files || [])].filter(x => x.type.startsWith('image/')); if (f.length) { e.preventDefault(); addFiles(f); } }}
-          onKeyDown={e => { if (e.key === 'Enter' && (e.metaKey || e.ctrlKey)) submit(e); }} />
+          onKeyDown={e => {
+            if (e.key !== 'Enter') return;
+            if (meReady && !me) { e.preventDefault(); openAuth('signin'); }
+            else if (e.metaKey || e.ctrlKey) submit(e);
+          }} />
 
         {(pics.length > 0 || working > 0) && (
           <div className={`cmp-pics n${Math.min(pics.length + working, 4)}`}>
